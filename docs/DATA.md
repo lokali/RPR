@@ -265,5 +265,37 @@ log₁₀ (IC₅₀/µM). Without it every correlation flips sign.
 | 80, 85 | **θ₀ loss cache, Fisher matrix** | **yes** |
 | 90–91 | PepBenchmark records | **yes** (YAMLs; embeddings regenerate with step 60) |
 
-So the shortest honest path to the paper's numbers is: download the bundle, run step
-60 on the released YAMLs and MSAs, run 70–71, then train.
+So the shortest honest path to the paper's numbers is: download the bundle, assemble the
+data root (below), run step 60 on the released YAMLs and MSAs, then train — steps 70–71
+are what the assembly script replaces.
+
+## From the download to `$RPR_DATA`
+
+The bundle is organised for downloading: metadata in one directory, per-record features
+in two tarballs, MSA tensors deduplicated into a content-hashed store. The configs and
+the evaluation scripts want the layout the pipeline ran on. `95_assemble_data_root.py`
+converts one into the other with symlinks:
+
+```bash
+python scripts/data/95_assemble_data_root.py --bundle /path/to/RPR-data --out $RPR_DATA
+```
+
+| In the bundle | In `$RPR_DATA` | Why it moves |
+|---|---|---|
+| `metadata/*.json`, `*.txt` | the root | the configs and `score.py` resolve them there |
+| `metadata/{fam_cluster.tsv,seqs.json,…}` | `fam/` | `score.py`'s family lookup |
+| `metadata/{manifest_target_test_v8,…}.json` | `eval_v7/` | the `eval_*` data configs |
+| `metadata/manifest_trainval_v8.json` | `v7_consolidated_target/` | beside the stream it indexes |
+| `metadata/manifest_trainval_source.json` | `v7_consolidated_source/manifest_trainval.json` | ditto, under the name the config uses |
+| `features/{target,source}/{structures,mols,records}` | `v7_consolidated_{target,source}/` | one directory per stream |
+| `msa_npz/` + `metadata/msa_npz_index.json` | `v7_consolidated_*/msa/` | 1,088 distinct files expand back to 39,978 per-record names |
+| `features/pepbench/<sub>/` | `pepbench/<sub>/consolidated_v7/` | the external-benchmark eval configs |
+| `metadata/fam50/` | `exp_p6p8/fam50/` | the 50-family ablation |
+| — | `v7_consolidated_*/embeddings/` | created empty: step 60 fills it |
+
+Also created: `eval_v7/empty_split.txt`, the zero-length file the `eval_*` configs point
+`split` at so that no record is held out of the prediction pass.
+
+`--verify` re-checks an assembled tree against every path the configs resolve, says which
+of them a partial download cannot satisfy, and reports dangling symlinks, which would
+otherwise fail much later inside the data loader.

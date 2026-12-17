@@ -36,6 +36,24 @@ from hydra.core.global_hydra import GlobalHydra
 from boltz.data.module.trainingv3 import BoltzTrainingDataModule, DataConfig
 
 
+def is_head_only(path: str) -> bool:
+    """True for a checkpoint of the HuggingFace release: affinity tensors, no trunk.
+
+    Reading the whole file would cost a 70 MB-to-4 GB load just to answer the question,
+    so the state_dict is read lazily (mmap) and only its key names are inspected.
+    """
+    if not path or not os.path.exists(path):
+        return False
+    try:
+        obj = torch.load(path, map_location="cpu", mmap=True, weights_only=False)
+    except Exception:
+        return False
+    sd = obj.get("state_dict") if isinstance(obj, dict) else None
+    if not sd:
+        return False
+    return all(k.startswith("affinity") for k in sd)
+
+
 def main(raw_config: str, args: list) -> None:
     cfg_path = Path(raw_config).absolute()
     if GlobalHydra.instance().is_initialized():
@@ -64,7 +82,29 @@ def main(raw_config: str, args: list) -> None:
     # theta_0.  Either way load strict so a key mismatch fails loudly.
     src = ckpt or cfg.get("pretrained", None)
     print(f"loading weights from {src}", flush=True)
-    model = type(model).load_from_checkpoint(src, map_location="cpu", strict=True, **(model.hparams))
+    base = cfg.get("pretrained", None)
+    if is_head_only(src):
+        # A checkpoint from the HuggingFace release: the frozen trunk was stripped out
+        # (4.25 GB -> 70 MB), so it cannot be loaded on its own.  Put the public
+        # boltz2_aff.ckpt down first and overlay the affinity head, which is exactly
+        # what checkpoints/README.md documents.
+        print(f"head-only checkpoint: loading the trunk from {base} first", flush=True)
+        model = type(model).load_from_checkpoint(base, map_location="cpu", strict=True,
+                                                 **(model.hparams))
+        head = torch.load(src, map_location="cpu", weights_only=False)["state_dict"]
+        res = model.load_state_dict(head, strict=False)
+        if res.unexpected_keys:
+            raise SystemExit(f"{src}: {len(res.unexpected_keys)} unexpected keys, "
+                             f"e.g. {res.unexpected_keys[:3]}")
+        trunk_missing = [k for k in res.missing_keys if not k.startswith("affinity")]
+        if len(trunk_missing) != len(res.missing_keys):
+            raise SystemExit(f"{src}: an affinity tensor is missing from the head")
+        print(f"overlaid {len(head)} affinity tensors "
+              f"({len(trunk_missing)} trunk tensors kept from {os.path.basename(base)})",
+              flush=True)
+    else:
+        model = type(model).load_from_checkpoint(src, map_location="cpu", strict=True,
+                                                 **(model.hparams))
     # eval() would run the confidence head, which only supports batch 1 through the
     # diffusion-sample repeat and is not part of the affinity objective anyway
     model.confidence_prediction = False
@@ -112,6 +152,14 @@ def main(raw_config: str, args: list) -> None:
     amp = torch.autocast("cuda", dtype=torch.bfloat16) if use_bf16 else contextlib.nullcontext()
     if use_bf16:
         print("bf16-mixed (env override)", flush=True)
+    # The forward pass itself is deterministic -- three calls on one batch agree to
+    # eight decimals -- so reproducibility is decided entirely in the data module, which
+    # reads this same variable and pins both of the featuriser's generators per record
+    # (see trainingv3.py).  Set it for repeatable prediction; unset it for the unseeded
+    # behaviour that produced the published prediction files.
+    seed_feats = os.environ.get("RPR_FEATS_SEED")
+    if seed_feats is not None:
+        print(f"deterministic featurisation: RPR_FEATS_SEED={seed_feats}", flush=True)
     seen = 0
     with torch.no_grad(), amp:
         for batch in dm.train_dataloader():

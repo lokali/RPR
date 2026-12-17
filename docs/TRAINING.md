@@ -21,6 +21,28 @@ cache (`theta0_loss_source_v7.json`) and, for EWC, `fisher_v7.pt`. The Hydra `pa
 group `release` resolves every path from these three variables; no absolute path from
 our cluster survives in the configs.
 
+Build that tree from the HuggingFace download with
+`scripts/data/95_assemble_data_root.py` (see [DATA.md](DATA.md)), and check it with the
+same script's `--verify`, which lists every path the configs resolve and says which ones
+are missing. One thing it cannot supply is `v7_consolidated_*/embeddings/`: that is the
+7.2 TB cache, built by step 60.
+
+### Smoke-test before committing GPU-days
+
+A full row is ~20 GPU-hours. Four steps on one GPU exercise the configs, the data root,
+the embedding cache and the objective, and take minutes:
+
+```bash
+NGPU=1 SPE=20 TRAIN_SEED=2027 RPR_OUT=/tmp/smoke EXTRA_ARGS="+trainer.limit_train_batches=4 ++trainer.limit_val_batches=2"   scripts/train/train.sh rpr 1
+```
+
+It should print the method banner, resolve `data=replay_dro_v8on`, report the θ₀
+reference losses and the family map it loaded, run four steps with two validation
+batches, and write checkpoints under `$RPR_OUT/csv/version_0/checkpoints/`. The numbers
+mean nothing; the absence of a traceback and the presence of those checkpoints is the
+point. `EXTRA_ARGS` is appended to the Hydra command line after everything the launcher
+sets, so it can override any of it.
+
 ## One command per row
 
 ```bash

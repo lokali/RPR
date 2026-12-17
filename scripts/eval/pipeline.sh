@@ -47,6 +47,9 @@ set -u
 export RPR_DATA BOLTZ_HOME
 
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# predict.sh is submitted with sbatch, which runs it from a copy in the scheduler's
+# spool directory: it cannot find the checkout from its own path, so hand it over.
+RPR_REPO=$(cd "$HERE/../.." && pwd); export RPR_REPO
 PY=${PYTHON:-python}
 SEED=${SEED:-2027}
 LOCAL=${LOCAL:-0}

@@ -1,4 +1,6 @@
 import dataclasses
+import hashlib
+import os
 import pickle
 from dataclasses import dataclass
 from pathlib import Path
@@ -429,8 +431,30 @@ class TrainingDataset(torch.utils.data.Dataset):
             )
             return self._getitem_impl(idx)
 
-        # Create random generator
-        random = np.random.default_rng()
+        # Create random generator.
+        #
+        # default_rng() with no argument draws fresh entropy on every call, so the
+        # featuriser's randomness differs between two runs over the same records.  In
+        # training that is wanted.  In prediction it is not: two runs of the same
+        # checkpoint disagree by ~1e-2 per record, which leaves the pooled metrics
+        # untouched (<1e-3) but moves the per-family median by up to 0.05, because a
+        # family of ten records is a small sample.  With RPR_FEATS_SEED set, the
+        # generator becomes a deterministic function of that value and the record id, so
+        # prediction repeats exactly; scripts/eval/predict.sh sets it.  Training leaves
+        # it unset, as the published runs did.
+        # The featuriser draws from two generators, and both have to be pinned: this one,
+        # which picks the reference conformer, and torch's global generator, which
+        # center_random_augmentation() uses to apply a random roto-translation to that
+        # conformer (featurizerv2.py).  The rotation is the one that matters -- it moves
+        # ref_pos by whole angstroms and is the only feature that differs between two
+        # fetches of the same record.
+        _feats_seed = os.environ.get("RPR_FEATS_SEED")
+        if _feats_seed is None:
+            random = np.random.default_rng()
+        else:
+            _h = hashlib.sha256(f"{_feats_seed}:{sample.record.id}".encode()).hexdigest()
+            random = np.random.default_rng(int(_h[:16], 16))
+            torch.manual_seed(int(_h[16:30], 16))
 
         # Compute features
         try:

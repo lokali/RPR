@@ -33,8 +33,22 @@ LIM=${4:-1000000000}
 : "${RPR_DATA:?set RPR_DATA to the released data tree}"
 : "${BOLTZ_HOME:?set BOLTZ_HOME to the Boltz cache holding boltz2_aff.ckpt and mols/}"
 
-HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-REPO=$(cd "$HERE/../.." && pwd)
+# Locate the checkout.  This file is also an sbatch script, and sbatch runs a *copy* of
+# it from the scheduler's spool directory, where BASH_SOURCE no longer points into the
+# repository.  Fall back to $RPR_REPO (pipeline.sh exports it) and then to the directory
+# sbatch was called from.
+REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd) || REPO=""
+if [ ! -d "$REPO/boltz2_rpr" ]; then
+  for _c in "${RPR_REPO:-}" "${SLURM_SUBMIT_DIR:-}"; do
+    if [ -n "$_c" ] && [ -d "$_c/boltz2_rpr" ]; then REPO=$_c; break; fi
+  done
+fi
+[ -d "$REPO/boltz2_rpr" ] || {
+  echo "cannot locate the RPR checkout (sbatch hides it): set RPR_REPO to it" >&2
+  exit 2
+}
+export RPR_REPO=$REPO
+HERE=$REPO/scripts/eval
 FORK=$REPO/boltz2_rpr
 PY=${PYTHON:-python}
 
@@ -48,6 +62,10 @@ export RPR_OUT=${RPR_OUT:-$(dirname "$OUT")}
 export PYTHONPATH=$FORK/src:${PYTHONPATH:-}
 export WANDB_MODE=${WANDB_MODE:-disabled} PYTHONUNBUFFERED=1
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+# Make the featuriser's randomness a deterministic function of the record id, so that
+# re-predicting the same checkpoint gives the same numbers (see trainingv3.py).  Unset
+# it to get the unseeded behaviour the published prediction files were produced with.
+export RPR_FEATS_SEED=${RPR_FEATS_SEED:-43}
 
 # pip-installed CUDA runtimes ship inside the nvidia package rather than on the system
 # library path; add them if they are there, and carry on silently if they are not.

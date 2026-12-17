@@ -32,6 +32,17 @@
 # Optional: PAIRWISE=on|off selects whether the target stream carries assay_id, i.e.
 # whether the within-assay pairwise loss is active (the paper uses on; off is the
 # pairwise ablation).  EQTGT, SPE, MAXTOK, NWORK are described below.
+#
+# EXTRA_ARGS is appended to the hydra command line verbatim, after everything this
+# script sets, so it can override any of it.  A few steps on one GPU, to check that a
+# fresh checkout and data root actually run before committing 20 GPU-hours:
+#
+#   NGPU=1 SPE=20 TRAIN_SEED=2027 RPR_OUT=/tmp/smoke \
+#   EXTRA_ARGS="+trainer.limit_train_batches=4 ++trainer.limit_val_batches=2" \
+#     scripts/train/train.sh rpr 1
+#
+# The run is meaningless as a result -- four steps change nothing -- but it exercises
+# the configs, the data root, the embeddings cache and the objective.
 
 #SBATCH --nodes=1 --ntasks-per-node=4 --gres=gpu:4 --cpus-per-task=8 --mem=0 -t 1-00:00:00
 
@@ -45,7 +56,20 @@ PAIRWISE=${PAIRWISE:-on}
 : "${RPR_OUT:?set RPR_OUT to the output directory for this run}"
 export TRAIN_SEED PYTHONHASHSEED=$TRAIN_SEED RPR_DATA BOLTZ_HOME RPR_OUT
 
-REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+# Locate the checkout.  This file is also an sbatch script, and sbatch runs a *copy* of
+# it from the scheduler's spool directory, where BASH_SOURCE no longer points into the
+# repository.  Fall back to $RPR_REPO and then to the directory sbatch was called from.
+REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd) || REPO=""
+if [ ! -d "$REPO/boltz2_rpr" ]; then
+  for _c in "${RPR_REPO:-}" "${SLURM_SUBMIT_DIR:-}"; do
+    if [ -n "$_c" ] && [ -d "$_c/boltz2_rpr" ]; then REPO=$_c; break; fi
+  done
+fi
+[ -d "$REPO/boltz2_rpr" ] || {
+  echo "cannot locate the RPR checkout (sbatch hides it): set RPR_REPO to it" >&2
+  exit 2
+}
+export RPR_REPO=$REPO
 FORK=$REPO/boltz2_rpr
 export PYTHONPATH=$FORK/src:${PYTHONPATH:-}
 export WANDB_MODE=${WANDB_MODE:-disabled} PYTHONUNBUFFERED=1
@@ -152,7 +176,7 @@ $LAUNCH $PY -u "$REPO/scripts/train/train_seeded.py" \
   model.affinity_model_args2.transformer_args.activation_checkpointing=true \
   data.pad_to_max_tokens=false data.pad_to_max_atoms=false data.pad_to_max_seqs=false \
   data.samples_per_epoch=$SPE data.batch_size=5 data.max_tokens=$MAXTOK \
-  data.num_workers=$NWORK ${EXTRA:-} ${RSARG:-}
+  data.num_workers=$NWORK ${EXTRA:-} ${RSARG:-} ${EXTRA_ARGS:-}
 RC=$?
 echo "DONE $METHOD rc=$RC"
 exit $RC

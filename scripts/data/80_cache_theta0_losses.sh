@@ -47,7 +47,17 @@ set -u
 
 K=${SLURM_ARRAY_TASK_ID:?array task}
 RPR_WORK="${RPR_WORK:-./rpr_work}"
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Under sbatch this script runs as a copy in the scheduler's spool directory, where
+# BASH_SOURCE no longer points into the checkout; fall back to $RPR_REPO and then to
+# the directory sbatch was called from.
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)" || HERE=""
+if [ ! -f "$HERE/80_cache_theta0_losses.sh" ]; then
+  for _c in "${RPR_REPO:-}" "${SLURM_SUBMIT_DIR:-}"; do
+    if [ -n "$_c" ] && [ -f "$_c/scripts/data/80_cache_theta0_losses.sh" ]; then HERE=$_c/scripts/data; break; fi
+  done
+fi
+[ -f "$HERE/80_cache_theta0_losses.sh" ] || { echo "cannot locate the RPR checkout: set RPR_REPO" >&2; exit 2; }
+export RPR_REPO="$(cd "$HERE/../.." && pwd)"
 RPR_RELEASE="${RPR_RELEASE:-$(cd "$HERE/../.." && pwd)}"
 FORK="${BOLTZ_FORK:-$RPR_RELEASE/boltz2_rpr}"
 P6="${P6:-$RPR_WORK/peptide_ft6}"
