@@ -301,8 +301,50 @@ EXPECTED_COUNTS = {
 }
 
 
+# What each group of paths makes possible, so that a partial download is reported as a
+# partial capability rather than as a failure.
+CAPABILITIES = [
+    ("regenerate Table 3 from the released predictions",
+     ["fam/fam_cluster.tsv", "fam/seqs.json",
+      "manifest_target_v7.json", "manifest_source_v7.json",
+      "train_family_map_source_v7.json",
+      "pepbench/PpI_ba/prot_fasta.csv", "pepbench/nc-PpI_ba/prot_fasta.csv"]),
+    ("train any row (also needs embeddings/, which step 60 builds)",
+     ["val_names_v8.txt", "src_val_names_v7.txt", "family_index_source_v7.json",
+      "theta0_loss_source_v7.json",
+      "v7_consolidated_target/manifest_trainval_v8.json",
+      "v7_consolidated_source/manifest_trainval.json",
+      "dir:v7_consolidated_target/structures", "dir:v7_consolidated_target/mols",
+      "dir:v7_consolidated_target/records", "dir:v7_consolidated_target/msa",
+      "dir:v7_consolidated_source/structures", "dir:v7_consolidated_source/mols",
+      "dir:v7_consolidated_source/records", "dir:v7_consolidated_source/msa"]),
+    ("predict the internal test sets",
+     ["eval_v7/empty_split.txt", "eval_v7/manifest_target_test_v8.json",
+      "eval_v7/manifest_target_val_v8.json", "eval_v7/manifest_source_test.json",
+      "dir:v7_consolidated_target/structures", "dir:v7_consolidated_source/structures"]),
+    ("predict the external benchmarks",
+     ["pepbench/PpI_ba/consolidated_v7/manifest_eval.json",
+      "dir:pepbench/PpI_ba/consolidated_v7/structures",
+      "dir:pepbench/PpI_ba/consolidated_v7/msa",
+      "pepbench/nc-PpI_ba/consolidated_v7/manifest_eval.json",
+      "dir:pepbench/nc-PpI_ba/consolidated_v7/structures",
+      "dir:pepbench/nc-PpI_ba/consolidated_v7/msa"]),
+    ("train EWC", ["fisher_v7.pt"]),
+    ("run the 50-family ablation", ["dir:exp_p6p8/fam50"]),
+]
+
+
+def _present(out: str, spec: str) -> bool:
+    kind, _, rel = spec.rpartition(":")
+    p = os.path.join(out, rel)
+    if kind in ("dir", "empty-ok"):
+        return os.path.isdir(p) and (kind == "empty-ok" or len(os.listdir(p)) > 0)
+    return os.path.exists(p)
+
+
 def verify(out: str) -> int:
     bad = 0
+    missing: list[str] = []
     for group, entries, fatal in (("required", REQUIRED, True),
                                   ("optional", OPTIONAL, False)):
         print(f"\n{group}:")
@@ -312,13 +354,13 @@ def verify(out: str) -> int:
             if kind in ("dir", "empty-ok"):
                 if not os.path.isdir(p):
                     print(f"  MISSING  {rel}/")
-                    bad += fatal
+                    missing.append(rel)
                     continue
                 n = len(os.listdir(p))
                 exp = EXPECTED_COUNTS.get(rel)
                 if kind == "dir" and n == 0:
                     print(f"  EMPTY    {rel}/")
-                    bad += fatal
+                    missing.append(rel)
                 elif exp is not None and n != exp:
                     print(f"  COUNT    {rel}/: {n}, expected {exp}")
                     bad += fatal
@@ -330,7 +372,7 @@ def verify(out: str) -> int:
                     print(f"  ok       {rel}")
                 else:
                     print(f"  MISSING  {rel}")
-                    bad += fatal
+                    missing.append(rel)
     # a dangling symlink is worse than a missing file: it fails deep inside the loader
     dangling = []
     for root, _d, files in os.walk(out):
@@ -343,8 +385,26 @@ def verify(out: str) -> int:
         bad += len(dangling)
     else:
         print("\nno dangling symlinks")
-    print("\nVERIFY " + ("FAILED" if bad else "ok: $RPR_DATA is complete "
-                         "(embeddings excepted, see docs/DATA.md Stage E)"))
+    # A path that is absent because its part of the bundle was not downloaded is not an
+    # error; it only means this tree cannot do certain things yet.  A dangling link or a
+    # wrong record count is an error, because the tree then lies about what it holds.
+    print("\nwhat this tree can do:")
+    for name, specs in CAPABILITIES:
+        absent = [sp.rpartition(":")[2] for sp in specs if not _present(out, sp)]
+        if absent:
+            print(f"  NO   {name}")
+            print(f"       missing: {', '.join(absent[:4])}"
+                  + (f" (+{len(absent) - 4} more)" if len(absent) > 4 else ""))
+        else:
+            print(f"  yes  {name}")
+    if bad:
+        print("\nVERIFY FAILED: the tree is inconsistent, see above")
+    elif missing:
+        print(f"\nVERIFY ok, but incomplete: {len(missing)} path(s) absent. Download the "
+              "missing part of the bundle and re-run the assembly; nothing here is wrong.")
+    else:
+        print("\nVERIFY ok: $RPR_DATA is complete "
+              "(embeddings excepted, see docs/DATA.md Stage E)")
     return 1 if bad else 0
 
 
