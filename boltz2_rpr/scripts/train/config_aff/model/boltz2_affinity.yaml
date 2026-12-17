@@ -1,0 +1,270 @@
+# Boltz-2 affinity-only fine-tuning — model architecture & training hyperparameters.
+# These values match the paper. Only change if you are experimenting with architecture.
+
+_target_: boltz.model.models.boltz2.Boltz2
+
+# Core dimensions
+atom_s: 128
+atom_z: 16
+token_s: 384
+token_z: 128
+num_bins: 64
+atom_feature_dim: 388
+atoms_per_window_queries: 32
+atoms_per_window_keys: 128
+
+# Training mode flags: trunk + diffusion + confidence are frozen; only the two affinity heads train.
+structure_prediction_training: false
+affinity_only_finetuning: true
+confidence_prediction: true
+affinity_prediction: true
+use_templates: false
+predict_bfactor: false
+
+# Affinity head
+affinity_ensemble: true
+affinity_mw_correction: true
+
+# Validation
+validate_structure: false
+validators: null
+num_val_datasets: 1
+run_trunk_and_structure: false
+skip_run_structure: true
+
+# EMA
+ema: true
+ema_decay: 0.999
+
+# Compilation
+compile_pairformer: false
+compile_structure: false
+compile_confidence: false
+compile_affinity: false
+compile_msa: false
+compile_templates: false
+
+# Feature flags
+bond_type_feature: true
+cyclic_pos_enc: true
+aggregate_distogram: true
+use_no_atom_char: false
+use_atom_backbone_feat: false
+use_residue_feats_atoms: false
+no_random_recycling_training: false
+exclude_ions_from_lddt: false
+fix_sym_check: false
+token_level_confidence: true
+alpha_pae: 0.0
+log_loss_every_steps: 1
+
+# Conditioning cutoffs
+conditioning_cutoff_min: 4.0
+conditioning_cutoff_max: 20.0
+checkpoint_diffusion_conditioning: false
+
+# Distance bins
+min_dist: 2.0
+max_dist: 22.0
+
+# Kernels
+use_kernels: false
+
+# Embedder
+embedder_args:
+  atom_encoder_depth: 3
+  atom_encoder_heads: 4
+  add_mol_type_feat: true
+  add_method_conditioning: true
+  add_modified_flag: true
+  add_cyclic_flag: true
+
+# MSA Module
+msa_args:
+  msa_s: 64
+  msa_blocks: 4
+  msa_dropout: 0.0
+  z_dropout: 0.0
+  use_paired_feature: true
+  pairwise_head_width: 32
+  pairwise_num_heads: 4
+  activation_checkpointing: true
+  offload_to_cpu: false
+  subsample_msa: false
+  num_subsampled_msa: 1024
+  use_trifast: true
+
+# Pairformer
+pairformer_args:
+  num_blocks: 64
+  num_heads: 16
+  dropout: 0.0
+  activation_checkpointing: true
+  offload_to_cpu: false
+  v2: true
+  use_trifast: true
+
+# Score Model
+score_model_args:
+  sigma_data: 16
+  dim_fourier: 256
+  atom_encoder_depth: 3
+  atom_encoder_heads: 4
+  token_transformer_depth: 24
+  token_transformer_heads: 16
+  atom_decoder_depth: 3
+  atom_decoder_heads: 4
+  conditioning_transition_layers: 2
+  activation_checkpointing: true
+
+# Confidence Module
+confidence_model_args:
+  use_gaussian: false
+  no_trunk_feats: false
+  use_miniformer: false
+  use_s_diffusion: false
+  num_dist_bins: 64
+  max_dist: 22
+  add_s_to_z_prod: true
+  add_s_input_to_s: true
+  add_z_input_to_z: true
+  maximum_bond_distance: 0
+
+  pairformer_args:
+    num_blocks: 8
+    num_heads: 16
+    dropout: 0.0
+    activation_checkpointing: true
+    v2: true
+  confidence_args:
+    num_plddt_bins: 50
+    num_pde_bins: 64
+    num_pae_bins: 64
+    use_separate_heads: true
+
+# Affinity Ensemble
+affinity_model_args1:
+  num_dist_bins: 64
+  max_dist: 22
+  use_cross_transformer: false
+  groups: {}
+  pairformer_args:
+    num_blocks: 8
+    dropout: 0.25
+    activation_checkpointing: true
+    v2: true
+    use_trifast: true
+  transformer_args:
+    token_s: 384
+    num_blocks: 12
+    num_heads: 8
+    activation_checkpointing: true
+
+affinity_model_args2:
+  num_dist_bins: 64
+  max_dist: 22
+  use_cross_transformer: false
+  groups: {}
+  pairformer_args:
+    num_blocks: 4
+    dropout: 0.25
+    activation_checkpointing: true
+    v2: true
+    use_trifast: true
+  transformer_args:
+    token_s: 384
+    num_blocks: 12
+    num_heads: 8
+    activation_checkpointing: true
+
+# Training Arguments
+training_args:
+  group_dro: false
+  dro_n_source_groups: 2
+  dro_eta: 0.1
+  dro_lambda: 1.0
+  dro_eps: 0.0
+  anchor_reg: null
+  anchor_lambda: 0.0
+  distill: false
+  distill_lambda: 1.0
+  agem: false
+  agem_group: false
+  agem_mem: 32
+  recycling_steps: 3
+  sampling_steps: 20
+  diffusion_multiplicity: 16
+  diffusion_samples: 2
+
+  # no gradients
+  confidence_loss_weight: 0.0
+  diffusion_loss_weight: 0.0
+  distogram_loss_weight: 0.0
+  bfactor_loss_weight: 0.0
+
+  # Primary affinity objective
+  affinity_loss_weight: 1.0
+  affinity_absolute_weight: 0.5
+  affinity_pairwise_weight: 2.0
+  affinity_binary_weight: 1.0
+  affinity_huber_delta: 0.5
+  affinity_focal_alpha: 0.25
+  affinity_focal_gamma: 2.0
+  affinity_max_pairs: 50
+
+  # Optimizer
+  adam_beta_1: 0.9
+  adam_beta_2: 0.95
+  adam_eps: 1.0e-8
+  weight_decay: 0.0
+  lr_scheduler: af3
+  base_lr: 0.0
+  max_lr: 0.0001
+  lr_warmup_no_steps: 200
+  lr_start_decay_after_n_steps: 2000
+  lr_decay_every_n_steps: 2000
+  lr_decay_factor: 0.95
+
+  symmetry_correction: false
+  run_confidence_sequentially: false
+  sampling_steps_random: null
+
+# Validation Arguments
+validation_args:
+  recycling_steps: 3
+  sampling_steps: 200
+  diffusion_samples: 5
+  symmetry_correction: true
+  run_confidence_sequentially: false
+
+# Diffusion Process
+diffusion_process_args:
+  sigma_min: 0.0001
+  sigma_max: 160.0
+  sigma_data: 16.0
+  rho: 7
+  P_mean: -1.2
+  P_std: 1.5
+  gamma_0: 0.8
+  gamma_min: 1.0
+  noise_scale: 1.003
+  step_scale: 1.5
+  coordinate_augmentation: true
+  alignment_reverse_diff: true
+  synchronize_sigmas: true
+
+# Diffusion Loss
+diffusion_loss_args:
+  add_smooth_lddt_loss: true
+  nucleotide_loss_weight: 5.0
+  ligand_loss_weight: 10.0
+
+# Steering
+steering_args:
+  fk_steering: false
+  num_particles: 3
+  fk_lambda: 4.0
+  fk_resampling_interval: 3
+  physical_guidance_update: false
+  contact_guidance_update: true
+  num_gd_steps: 20

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.ckpt
+*.npz
+*.a3m
+rpr_work/
+runs/

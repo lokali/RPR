@@ -1,0 +1,17 @@
+# Paths for the released pipeline.  Everything is read from environment variables so
+# that no absolute path from the authors' cluster survives in the configs.
+#
+#   RPR_DATA   the directory holding the consolidated streams and the split files,
+#              i.e. the contents of the `data/` tree of the HuggingFace release
+#              (v7_consolidated_target, v7_consolidated_source, *_names_v8.txt, ...)
+#   BOLTZ_HOME the Boltz cache, normally ~/.boltz: it must contain the pretrained
+#              affinity checkpoint boltz2_aff.ckpt and the CCD molecule store mols/
+#   RPR_OUT    where checkpoints and logs are written
+data_root: ${oc.env:RPR_DATA}
+boltz_home: ${oc.env:BOLTZ_HOME}
+pretrained: ${oc.env:BOLTZ_HOME}/boltz2_aff.ckpt
+mol_dir: ${oc.env:BOLTZ_HOME}/mols
+base_dir: ${oc.env:RPR_DATA}/v7_consolidated_target
+output_dir: ${oc.env:RPR_OUT}
+split_file: ${oc.env:RPR_DATA}/val_names_v8.txt
+samples_per_epoch: 15516

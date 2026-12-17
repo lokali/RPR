@@ -1,0 +1,67 @@
+# ABLATION A1: family-equal replay.  Identical to replay_dro_v7.yaml except the
+# source stream samples families uniformly (assay groups kept); run with dro_eta=0.
+# v7 RPR (ours).  Same 1:1 mix as uniform replay; the source stream additionally
+# carries a family map (group_id = protein family, 248 groups, not the stream index)
+# and a theta_0 loss cache, which turns the group-DRO term from max_g R_g into the
+# max_g Delta_g the paper states.
+datasets:
+  - _target_: boltz.data.module.trainingv3.DatasetConfig   # stream 0 = target
+    target_dir: ${paths.data_root}/v7_consolidated_target
+    manifest_path: ${paths.data_root}/v7_consolidated_target/manifest_trainval_v8_noassay.json
+    msa_dir: ${paths.data_root}/v7_consolidated_target/msa
+    mol_dir: ${paths.mol_dir}
+    extra_mols_dir: ${paths.data_root}/v7_consolidated_target/mols
+    embeddings_dir: ${paths.data_root}/v7_consolidated_target/embeddings
+    prob: 0.5
+    sampler: {_target_: boltz.data.sample.assay.AssayCliffSampler, group_size: 5, min_group: 2}
+    cropper: {_target_: boltz.data.crop.boltz.BoltzCropper, min_neighborhood: 0, max_neighborhood: 40}
+    split: ${paths.data_root}/val_names_v8.txt
+  - _target_: boltz.data.module.trainingv3.DatasetConfig   # stream 1 = source proxy
+    target_dir: ${paths.data_root}/v7_consolidated_source
+    manifest_path: ${paths.data_root}/v7_consolidated_source/manifest_trainval.json
+    msa_dir: ${paths.data_root}/v7_consolidated_source/msa
+    mol_dir: ${paths.mol_dir}
+    extra_mols_dir: ${paths.data_root}/v7_consolidated_source/mols
+    embeddings_dir: ${paths.data_root}/v7_consolidated_source/embeddings
+    prob: 0.5
+    sampler: {_target_: boltz.data.sample.family_assay.FamilyAssaySampler, family_map: ${paths.data_root}/family_index_source_v7.json, group_size: 5, min_group: 2, alpha: 0.0}
+    cropper: {_target_: boltz.data.crop.boltz.BoltzCropper, min_neighborhood: 0, max_neighborhood: 40}
+    split: ${paths.data_root}/src_val_names_v7.txt
+    family_map_path: ${paths.data_root}/family_index_source_v7.json
+    theta0_loss_path: ${paths.data_root}/theta0_loss_source_v7.json
+filters:
+  - _target_: boltz.data.filter.dynamic.size.SizeFilter
+    min_chains: 2
+    max_chains: 10
+  - _target_: boltz.data.filter.dynamic.max_residues.MaxResiduesFilter
+    max_residues: 2000
+tokenizer: {_target_: boltz.data.tokenize.boltz2.Boltz2Tokenizer}
+featurizer: {_target_: boltz.data.feature.featurizerv2.Boltz2Featurizer}
+mol_dir: ${paths.mol_dir}
+symmetries: null
+embeddings_dir: ${paths.data_root}/v7_consolidated_target/embeddings
+min_dist: 2.0
+max_dist: 22.0
+num_bins: 64
+atoms_per_window_queries: 32
+max_tokens: 512
+max_atoms: 4608
+max_seqs: 2048
+pad_to_max_tokens: true
+pad_to_max_atoms: true
+pad_to_max_seqs: true
+samples_per_epoch: 8000
+batch_size: 5
+num_workers: 0
+random_seed: 43
+pin_memory: true
+overfit: null
+binder_pocket_cutoff_max: 20.0
+binder_pocket_cutoff_min: 4.0
+binder_pocket_sampling_geometric_p: 0.3
+compute_affinity: true
+crop_validation: false
+return_train_symmetries: false
+return_val_symmetries: false
+train_binder_pocket_conditioned_prop: 0.3
+val_binder_pocket_conditioned_prop: 0.3

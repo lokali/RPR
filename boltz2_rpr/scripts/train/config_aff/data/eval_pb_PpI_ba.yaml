@@ -1,0 +1,53 @@
+# v7 target-only stream.  manifest_trainval.json holds train + val only, so the test
+# split cannot be reached: DatasetConfig.split names the validation records and sweeps
+# everything else into training, which would otherwise pull test in.
+# AssayCliffSampler emits five compounds from one assay so the batch can form the
+# pairwise difference term (exactly 0.0 for every step of v1-v4).
+datasets:
+  - _target_: boltz.data.module.trainingv3.DatasetConfig
+    target_dir: ${paths.data_root}/pepbench/PpI_ba/consolidated_v7
+    manifest_path: ${paths.data_root}/pepbench/PpI_ba/consolidated_v7/manifest_eval.json
+    msa_dir: ${paths.data_root}/pepbench/PpI_ba/consolidated_v7/msa
+    mol_dir: ${paths.mol_dir}
+    extra_mols_dir: ${paths.data_root}/pepbench/PpI_ba/consolidated_v7/mols
+    embeddings_dir: ${paths.data_root}/pepbench/PpI_ba/consolidated_v7/embeddings
+    prob: 1.0
+    sampler: {_target_: boltz.data.sample.sequential.SequentialSampler}
+    cropper: {_target_: boltz.data.crop.boltz.BoltzCropper, min_neighborhood: 0, max_neighborhood: 40}
+    split: ${paths.data_root}/eval_v7/empty_split.txt
+filters:
+  - _target_: boltz.data.filter.dynamic.size.SizeFilter
+    min_chains: 2
+    max_chains: 10
+  - _target_: boltz.data.filter.dynamic.max_residues.MaxResiduesFilter
+    max_residues: 2000
+tokenizer: {_target_: boltz.data.tokenize.boltz2.Boltz2Tokenizer}
+featurizer: {_target_: boltz.data.feature.featurizerv2.Boltz2Featurizer}
+mol_dir: ${paths.mol_dir}
+symmetries: null
+embeddings_dir: ${paths.data_root}/pepbench/PpI_ba/consolidated_v7/embeddings
+min_dist: 2.0
+max_dist: 22.0
+num_bins: 64
+atoms_per_window_queries: 32
+max_tokens: 352
+max_atoms: 4608
+max_seqs: 2048
+pad_to_max_tokens: false
+pad_to_max_atoms: false
+pad_to_max_seqs: false
+samples_per_epoch: 8000
+batch_size: 1
+num_workers: 0
+random_seed: 43
+pin_memory: true
+overfit: null
+binder_pocket_cutoff_max: 20.0
+binder_pocket_cutoff_min: 4.0
+binder_pocket_sampling_geometric_p: 0.3
+compute_affinity: true
+crop_validation: false
+return_train_symmetries: false
+return_val_symmetries: false
+train_binder_pocket_conditioned_prop: 0.0
+val_binder_pocket_conditioned_prop: 0.0
