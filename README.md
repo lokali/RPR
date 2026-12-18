@@ -200,23 +200,48 @@ mean 1 to keep λ comparable between the two rows.
 
 ## Main results
 
-Spearman ρ on the held-out source proxy, the macrocycle target, and two external peptide
-benchmarks; `Fam. ρ` is the median within-family correlation. Single seed (2027), one
-checkpoint-selection protocol applied unchanged to every test set.
+**Table 3 in full.** Every method starts from Boltz-2 and trains only the affinity heads;
+the first row is the released model, untouched. `Fam. ρ` is the median within-family
+Spearman correlation, the statistic checkpoints are selected on (protocol IV, applied
+unchanged to every test set). Arrows give the direction of improvement. Single seed
+(2027).
 
-| Method | Source Fam. ρ | Source ρ | Target Fam. ρ | Target ρ | External (All) |
-|---|---|---|---|---|---|
-| Pretrained Boltz-2 | 0.356 | 0.455 | 0.050 | 0.283 | 0.157 |
-| FT | 0.249 | 0.467 | 0.144 | 0.237 | 0.300 |
-| L²-SP | 0.261 | 0.289 | 0.151 | 0.161 | 0.202 |
-| EWC | 0.340 | 0.284 | 0.219 | 0.251 | 0.170 |
-| OD | 0.359 | 0.400 | 0.165 | 0.240 | 0.229 |
-| UR | 0.307 | 0.508 | 0.114 | 0.216 | 0.181 |
-| AGEM | 0.292 | 0.534 | 0.137 | 0.149 | 0.237 |
-| **RPR (ours)** | **0.485** | **0.611** | **0.255** | **0.312** | **0.317** |
+<table>
+<thead>
+<tr>
+  <th rowspan="2" align="left">Method</th>
+  <th colspan="5" align="center">Small-molecule source (n = 1,909)</th>
+  <th colspan="5" align="center">Macrocycle target (n = 2,379)</th>
+  <th colspan="3" align="center">External (n = 1,533), ρ&uarr;</th>
+</tr>
+<tr>
+  <th align="right">Fam. ρ&uarr;</th><th align="right">ρ&uarr;</th><th align="right">r&uarr;</th><th align="right">RMSE&darr;</th><th align="right">AUC&uarr;</th>
+  <th align="right">Fam. ρ&uarr;</th><th align="right">ρ&uarr;</th><th align="right">r&uarr;</th><th align="right">RMSE&darr;</th><th align="right">AUC&uarr;</th>
+  <th align="right">PpI_ba</th><th align="right">nc-PpI_ba</th><th align="right">All</th>
+</tr>
+</thead>
+<tbody>
+<tr><td align="left">Pretrained Boltz-2</td><td align="right">0.356</td><td align="right">0.455</td><td align="right">0.450</td><td align="right">1.308</td><td align="right">0.738</td><td align="right">0.050</td><td align="right">0.283</td><td align="right">0.293</td><td align="right">1.512</td><td align="right">0.625</td><td align="right">0.200</td><td align="right">0.190</td><td align="right">0.157</td></tr>
+<tr><td align="left">FT</td><td align="right">0.249</td><td align="right">0.467</td><td align="right">0.440</td><td align="right">1.357</td><td align="right">0.723</td><td align="right">0.144</td><td align="right">0.237</td><td align="right">0.233</td><td align="right">1.591</td><td align="right">0.613</td><td align="right">0.273</td><td align="right">0.313</td><td align="right">0.300</td></tr>
+<tr><td align="left">L²-SP</td><td align="right">0.261</td><td align="right">0.289</td><td align="right">0.324</td><td align="right">1.527</td><td align="right">0.664</td><td align="right">0.151</td><td align="right">0.161</td><td align="right">0.173</td><td align="right">1.684</td><td align="right">0.577</td><td align="right">0.194</td><td align="right">0.232</td><td align="right">0.202</td></tr>
+<tr><td align="left">EWC</td><td align="right">0.340</td><td align="right">0.284</td><td align="right">0.321</td><td align="right">1.523</td><td align="right">0.656</td><td align="right">0.219</td><td align="right">0.251</td><td align="right">0.255</td><td align="right">1.653</td><td align="right">0.623</td><td align="right">0.179</td><td align="right">0.219</td><td align="right">0.170</td></tr>
+<tr><td align="left">OD</td><td align="right">0.359</td><td align="right">0.400</td><td align="right">0.409</td><td align="right">1.365</td><td align="right">0.721</td><td align="right">0.165</td><td align="right">0.240</td><td align="right">0.262</td><td align="right">1.526</td><td align="right">0.604</td><td align="right">0.246</td><td align="right">0.286</td><td align="right">0.229</td></tr>
+<tr><td align="left">UR</td><td align="right">0.307</td><td align="right">0.508</td><td align="right">0.477</td><td align="right">1.335</td><td align="right">0.759</td><td align="right">0.114</td><td align="right">0.216</td><td align="right">0.229</td><td align="right">1.559</td><td align="right">0.593</td><td align="right">0.152</td><td align="right">0.261</td><td align="right">0.181</td></tr>
+<tr><td align="left">A-GEM</td><td align="right">0.292</td><td align="right">0.534</td><td align="right">0.488</td><td align="right">1.526</td><td align="right">0.768</td><td align="right">0.137</td><td align="right">0.149</td><td align="right">0.177</td><td align="right">1.730</td><td align="right">0.558</td><td align="right">0.214</td><td align="right">0.291</td><td align="right">0.237</td></tr>
+<tr><td align="left"><b>RPR (ours)</b></td><td align="right"><b>0.485</b></td><td align="right"><b>0.611</b></td><td align="right"><b>0.593</b></td><td align="right"><b>1.144</b></td><td align="right"><b>0.814</b></td><td align="right"><b>0.255</b></td><td align="right"><b>0.312</b></td><td align="right"><b>0.324</b></td><td align="right"><b>1.497</b></td><td align="right"><b>0.640</b></td><td align="right"><b>0.316</b></td><td align="right"><b>0.323</b></td><td align="right"><b>0.317</b></td></tr>
+</tbody>
+</table>
 
-The full thirteen-column Table 3, including Pearson r, RMSE and AUC, is what
-`make_main_table.py` prints.
+RPR is best in all thirteen columns. Retention is where the baselines break down: of the
+six, only OD ends above the pretrained model's source Fam. ρ at all (0.359 vs 0.356), and
+it does so by 0.003, where RPR gains 0.129. The trade-off is visible along the table — the
+two strongest baselines on the source proxy, A-GEM and UR (ρ 0.534 and 0.508), are the two
+weakest trained methods on target Fam. ρ (0.137 and 0.114), while EWC, the best baseline on
+the target, is among the weakest on source ρ.
+
+`scripts/eval/make_main_table.py` prints this table as markdown and as LaTeX, and
+regenerates it from the released per-record predictions — see Route 0 above.
+
 
 ## Citation
 
