@@ -155,7 +155,10 @@ OD by ±0.14 on target ρ.
 > RPR row — alternatives, not steps — ordered here from cheapest to most complete. Pick
 > the one that matches what you want to verify.
 
-The baselines offer the same four — see the next section.
+The baselines are covered by the same four, but not one-for-one: the first option already
+regenerates **all eight rows** of the table at once, and the last builds the one data
+pipeline every row trains on. Only the middle two are per-method, and those are exactly
+routes **(A)** and **(B)** of [`baselines/README.md`](baselines/README.md) — see §6.
 
 ### ▸ Check the published table (no GPU, no download of the full bundle, ~1 min)
 
