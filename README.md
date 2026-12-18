@@ -110,7 +110,7 @@ weakest trained methods on target Fam. ρ (0.137 and 0.114), while EWC, the best
 the target, is among the weakest on source ρ.
 
 `scripts/eval/make_main_table.py` prints this table as markdown and as LaTeX, and
-regenerates it from the released per-record predictions — see §5.1 below.
+regenerates it from the released per-record predictions — see *Check the published table* in §5 below.
 
 
 
@@ -151,10 +151,13 @@ OD by ±0.14 on target ρ.
 
 ## 5. Quick start of RPR
 
-Four routes to the RPR row, from cheapest to most complete. Pick the one that matches
-what you want to verify. The baselines follow the same routes — see the next section.
+> **Choose any one of the four below.** They are four independent ways to arrive at the
+> RPR row — alternatives, not steps — ordered here from cheapest to most complete. Pick
+> the one that matches what you want to verify.
 
-### 5.1 Check the published table (no GPU, no download of the full bundle, ~1 min)
+The baselines offer the same four — see the next section.
+
+### ▸ Check the published table (no GPU, no download of the full bundle, ~1 min)
 
 The data release ships the per-record predictions behind every cell of Table 3, so the
 table regenerates and self-checks before you commit to anything. Only `metadata/` and
@@ -175,7 +178,7 @@ This recomputes all thirteen metrics of all eight rows and compares them against
 published values. It prints `ok` per row and `all regenerated rows match the published
 Table 3` at the end.
 
-### 5.2 Evaluate our RPR checkpoint (GPU, no training)
+### ▸ Evaluate our RPR checkpoint (GPU, no training)
 
 Download the data and the released affinity heads, then predict and score. Every row of
 Table 3 has a checkpoint, so any of them can be reproduced without training.
@@ -202,7 +205,7 @@ proxy), and `pb_PpI_ba` / `pb_nc_PpI_ba` (external peptide benchmarks).
 > Twelve of the thirteen columns come out identical; target `Fam. ρ` reads 0.252 against
 > the published 0.255. See [docs/EVALUATION.md](docs/EVALUATION.md).
 
-### 5.3 Train RPR from our released data
+### ▸ Train RPR from our released data
 
 Skip the data construction and train any row on the processed streams we publish.
 
@@ -226,7 +229,7 @@ scripts/eval/pipeline.sh                    # add LOCAL=1 to run without SLURM
 Before spending GPU-days, smoke-test the launcher in about two minutes — see
 [docs/TRAINING.md](docs/TRAINING.md).
 
-### 5.4 Build the data from scratch, then train
+### ▸ Build the data from scratch, then train
 
 [docs/DATA.md](docs/DATA.md) documents every step from a raw ChEMBL dump to the
 training-ready streams of the paper's Table 2: what each step keeps, what it drops, how
@@ -240,7 +243,7 @@ scripts/data/01_download_databases.sh
 python scripts/data/40_split_target_family_disjoint_v8.py --verify
 ```
 
-Then continue from step 1 of §5.3.
+Then continue from step 1 of *Train RPR from our released data* above.
 
 ## 6. Quick start of other baselines
 
