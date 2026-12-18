@@ -277,11 +277,10 @@ scripts/eval/predict.sh target_test_v8 $RPR_EVAL/test/ewc_target_test_v8.json \
 RPR_OUT=$RPR_RUNS/ewc_seed2027 TRAIN_SEED=2027 scripts/train/train.sh ewc
 ```
 
-**[`baselines/`](baselines/) has both commands written out for every row**, together with
-what each algorithm does, how we instantiated it, its hyperparameters, the hydra overrides
-`train.sh <method>` expands to, and the caveats that matter for reproduction — such as EWC
-without a Fisher being literally L²-SP, which is why we estimate a real diagonal Fisher on
-the proxy and normalise it to mean 1 so that λ stays comparable between the two rows.
+**[`baselines/`](baselines/) gives each algorithm a section of its own** — what it does,
+its hyperparameters, and both commands — plus the caveats that matter for reproduction,
+such as EWC without a Fisher being literally L²-SP, which is why we estimate a real
+diagonal Fisher on the proxy and normalise it to mean 1 so that λ stays comparable.
 
 ## Citation
 
