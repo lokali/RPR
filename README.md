@@ -15,7 +15,7 @@
 Code and data pipeline for **“Adapting Molecular Foundation Models for Macrocyclic
 Peptide Affinity Prediction via Robust Proxy Rehearsal”** (ICLR 2027).
 
-## Overview
+## 1. Overview
 
 **The problem in one sentence.** A molecular foundation model such as
 [Boltz-2](https://github.com/jwohlwend/boltz) predicts small-molecule binding affinity
@@ -43,7 +43,7 @@ own loss* on that record, aggregates it per protein family, and adaptively up-we
 families that are degrading. Reference losses are cached once, so training needs neither
 the pretraining corpus nor a second frozen model in memory.
 
-## Released artifacts
+## 2. Released artifacts
 
 | What | Where |
 |---|---|
@@ -51,7 +51,7 @@ the pretraining corpus nor a second frozen model in memory.
 | **Processed data** — manifests, splits, family map, θ₀ loss cache, YAML records, MSAs, and the per-record predictions behind every cell of Table 3 | <https://huggingface.co/datasets/LokaLi/RPR-data> |
 | **Checkpoints** — the fine-tuned affinity head for every row of the main table | <https://huggingface.co/LokaLi/RPR-checkpoints> |
 
-## RPR Methodology
+## 3. RPR Methodology
 
 <p align="center">
   <img src="figures/rpr_method.png" width="900"/>
@@ -65,14 +65,14 @@ into family weights by an exponentiated-gradient update. Only the affinity modul
 trained; the structural trunk stays frozen.
 </em></p>
 
-## Main results
+## 4. Main results
 
 Every method starts from Boltz-2 and trains only the affinity heads; the first row is the
 released model, untouched. `Fam. ρ` is the median within-family Spearman correlation, the
 statistic checkpoints are selected on (protocol IV, applied unchanged to every test set).
 Arrows give the direction of improvement.
 
-### Single seed (2027)
+### 4.1 Single seed (2027)
 
 Table 3 of the paper, in full.
 
@@ -110,11 +110,11 @@ weakest trained methods on target Fam. ρ (0.137 and 0.114), while EWC, the best
 the target, is among the weakest on source ρ.
 
 `scripts/eval/make_main_table.py` prints this table as markdown and as LaTeX, and
-regenerates it from the released per-record predictions — see Route 0 above.
+regenerates it from the released per-record predictions — see §5.1 below.
 
 
 
-### Three seeds (2027 / 2029 / 2718)
+### 4.2 Three seeds (2027 / 2029 / 2718)
 
 Mean ± standard deviation over three training seeds, each selected and scored by the same
 protocol. Boltz-2 is the untrained reference, so it has no spread.
@@ -149,12 +149,12 @@ RPR is best in every column here too, and it is also the steadiest: ±0.01 on fo
 five source columns and on target Fam. ρ, where A-GEM swings by ±0.14 on source Fam. ρ and
 OD by ±0.14 on target ρ.
 
-## Quick start of RPR
+## 5. Quick start of RPR
 
 Four routes to the RPR row, from cheapest to most complete. Pick the one that matches
 what you want to verify. The baselines follow the same routes — see the next section.
 
-### Route 0 — check the published table (no GPU, no download of the full bundle, ~1 min)
+### 5.1 Check the published table (no GPU, no download of the full bundle, ~1 min)
 
 The data release ships the per-record predictions behind every cell of Table 3, so the
 table regenerates and self-checks before you commit to anything. Only `metadata/` and
@@ -175,7 +175,7 @@ This recomputes all thirteen metrics of all eight rows and compares them against
 published values. It prints `ok` per row and `all regenerated rows match the published
 Table 3` at the end.
 
-### Route 1 — evaluate our RPR checkpoint (GPU, no training)
+### 5.2 Evaluate our RPR checkpoint (GPU, no training)
 
 Download the data and the released affinity heads, then predict and score. Every row of
 Table 3 has a checkpoint, so any of them can be reproduced without training.
@@ -202,7 +202,7 @@ proxy), and `pb_PpI_ba` / `pb_nc_PpI_ba` (external peptide benchmarks).
 > Twelve of the thirteen columns come out identical; target `Fam. ρ` reads 0.252 against
 > the published 0.255. See [docs/EVALUATION.md](docs/EVALUATION.md).
 
-### Route 2 — train RPR from our released data
+### 5.3 Train RPR from our released data
 
 Skip the data construction and train any row on the processed streams we publish.
 
@@ -226,7 +226,7 @@ scripts/eval/pipeline.sh                    # add LOCAL=1 to run without SLURM
 Before spending GPU-days, smoke-test the launcher in about two minutes — see
 [docs/TRAINING.md](docs/TRAINING.md).
 
-### Route 3 — build the data from scratch, then train
+### 5.4 Build the data from scratch, then train
 
 [docs/DATA.md](docs/DATA.md) documents every step from a raw ChEMBL dump to the
 training-ready streams of the paper's Table 2: what each step keeps, what it drops, how
@@ -240,9 +240,9 @@ scripts/data/01_download_databases.sh
 python scripts/data/40_split_target_family_disjoint_v8.py --verify
 ```
 
-Then continue from step 1 of Route 2.
+Then continue from step 1 of §5.3.
 
-## Quick start of other baselines
+## 6. Quick start of other baselines
 
 Adapting a molecular foundation model to a new chemical modality *while retaining what it
 already does well* is, as far as we know, not yet an established line of work. There is no
@@ -282,7 +282,7 @@ its hyperparameters, and both commands — plus the caveats that matter for repr
 such as EWC without a Fisher being literally L²-SP, which is why we estimate a real
 diagonal Fisher on the proxy and normalise it to mean 1 so that λ stays comparable.
 
-## Citation
+## 7. Citation
 
 ```bibtex
 @inproceedings{li2027rpr,
@@ -297,8 +297,10 @@ diagonal Fisher on the proxy and normalise it to mean 1 so that λ stays compara
 
 ---
 
+## Appendix
+
 <details>
-<summary><b>Repository layout</b></summary>
+<summary><b>A1. Repository layout</b></summary>
 
 ```
 baselines/           every objective in Table 3, one module each -- all ours
@@ -324,7 +326,7 @@ patches/             our diff against the upstream fork, for review
 </details>
 
 <details>
-<summary><b>Assembling the data root (<code>$RPR_DATA</code>)</b></summary>
+<summary><b>A2. Assembling the data root (<code>$RPR_DATA</code>)</b></summary>
 
 The data bundle is 12 GB. Four of its directories ship as archives, because 140,000 small
 files download far more slowly than a few large ones — unpack them in place:
@@ -361,7 +363,7 @@ strip.
 </details>
 
 <details>
-<summary><b>License and attribution</b></summary>
+<summary><b>A3. License and attribution</b></summary>
 
 Our code is MIT-licensed (`LICENSE`). `boltz2_rpr/` is a modified snapshot of
 [Boltz2_affinity](https://github.com/molecularinformatics/Boltz2_affinity), itself a fork
