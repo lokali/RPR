@@ -72,11 +72,14 @@ trained; the structural trunk stays frozen.
 
 ## Main results
 
-**Table 3 in full.** Every method starts from Boltz-2 and trains only the affinity heads;
-the first row is the released model, untouched. `Fam. ρ` is the median within-family
-Spearman correlation, the statistic checkpoints are selected on (protocol IV, applied
-unchanged to every test set). Arrows give the direction of improvement. Single seed
-(2027).
+Every method starts from Boltz-2 and trains only the affinity heads; the first row is the
+released model, untouched. `Fam. ρ` is the median within-family Spearman correlation, the
+statistic checkpoints are selected on (protocol IV, applied unchanged to every test set).
+Arrows give the direction of improvement.
+
+### Single seed (2027)
+
+Table 3 of the paper, in full.
 
 <table>
 <thead>
@@ -114,6 +117,42 @@ the target, is among the weakest on source ρ.
 `scripts/eval/make_main_table.py` prints this table as markdown and as LaTeX, and
 regenerates it from the released per-record predictions — see Route 0 above.
 
+
+
+### Three seeds (2027 / 2029 / 2718)
+
+Mean ± standard deviation over three training seeds, each selected and scored by the same
+protocol. Boltz-2 is the untrained reference, so it has no spread.
+
+<table>
+<thead>
+<tr>
+  <th rowspan="2" align="left">Method</th>
+  <th colspan="5" align="center">Small-molecule source (n = 1,909)</th>
+  <th colspan="5" align="center">Macrocycle target (n = 2,379)</th>
+  <th colspan="3" align="center">External (n = 1,533), &rho;&uarr;</th>
+</tr>
+<tr>
+  <th align="right">Fam. &rho;&uarr;</th><th align="right">&rho;&uarr;</th><th align="right">r&uarr;</th><th align="right">RMSE&darr;</th><th align="right">AUC&uarr;</th>
+  <th align="right">Fam. &rho;&uarr;</th><th align="right">&rho;&uarr;</th><th align="right">r&uarr;</th><th align="right">RMSE&darr;</th><th align="right">AUC&uarr;</th>
+  <th align="right">PpI</th><th align="right">nc-PpI</th><th align="right">All</th>
+</tr>
+</thead>
+<tbody>
+<tr><td align="left">Boltz-2 (no FT)</td><td align="right">0.356</td><td align="right">0.455</td><td align="right">0.450</td><td align="right">1.308</td><td align="right">0.738</td><td align="right">0.050</td><td align="right">0.283</td><td align="right">0.293</td><td align="right">1.512</td><td align="right">0.625</td><td align="right">0.200</td><td align="right">0.190</td><td align="right">0.157</td></tr>
+<tr><td align="left">FT</td><td align="right">0.276 <sub>±.04</sub></td><td align="right">0.462 <sub>±.02</sub></td><td align="right">0.446 <sub>±.01</sub></td><td align="right">1.350 <sub>±.02</sub></td><td align="right">0.726 <sub>±.01</sub></td><td align="right">0.177 <sub>±.03</sub></td><td align="right">0.262 <sub>±.06</sub></td><td align="right">0.263 <sub>±.07</sub></td><td align="right">1.564 <sub>±.09</sub></td><td align="right">0.623 <sub>±.03</sub></td><td align="right">0.272 <sub>±.01</sub></td><td align="right">0.278 <sub>±.04</sub></td><td align="right">0.282 <sub>±.02</sub></td></tr>
+<tr><td align="left">L²-SP</td><td align="right">0.279 <sub>±.04</sub></td><td align="right">0.391 <sub>±.10</sub></td><td align="right">0.404 <sub>±.07</sub></td><td align="right">1.398 <sub>±.11</sub></td><td align="right">0.704 <sub>±.04</sub></td><td align="right">0.186 <sub>±.03</sub></td><td align="right">0.256 <sub>±.11</sub></td><td align="right">0.256 <sub>±.10</sub></td><td align="right">1.647 <sub>±.06</sub></td><td align="right">0.621 <sub>±.05</sub></td><td align="right">0.220 <sub>±.04</sub></td><td align="right">0.206 <sub>±.05</sub></td><td align="right">0.201 <sub>±.00</sub></td></tr>
+<tr><td align="left">EWC</td><td align="right">0.351 <sub>±.03</sub></td><td align="right">0.378 <sub>±.08</sub></td><td align="right">0.390 <sub>±.06</sub></td><td align="right">1.398 <sub>±.12</sub></td><td align="right">0.701 <sub>±.04</sub></td><td align="right">0.182 <sub>±.03</sub></td><td align="right">0.290 <sub>±.09</sub></td><td align="right">0.289 <sub>±.08</sub></td><td align="right">1.584 <sub>±.07</sub></td><td align="right">0.637 <sub>±.04</sub></td><td align="right">0.210 <sub>±.06</sub></td><td align="right">0.247 <sub>±.03</sub></td><td align="right">0.194 <sub>±.03</sub></td></tr>
+<tr><td align="left">OD</td><td align="right">0.404 <sub>±.05</sub></td><td align="right">0.519 <sub>±.10</sub></td><td align="right">0.504 <sub>±.08</sub></td><td align="right">1.248 <sub>±.10</sub></td><td align="right">0.776 <sub>±.05</sub></td><td align="right">0.184 <sub>±.04</sub></td><td align="right">0.200 <sub>±.14</sub></td><td align="right">0.228 <sub>±.12</sub></td><td align="right">1.624 <sub>±.18</sub></td><td align="right">0.590 <sub>±.07</sub></td><td align="right">0.241 <sub>±.01</sub></td><td align="right">0.293 <sub>±.06</sub></td><td align="right">0.241 <sub>±.03</sub></td></tr>
+<tr><td align="left">UR</td><td align="right">0.384 <sub>±.07</sub></td><td align="right">0.567 <sub>±.05</sub></td><td align="right">0.538 <sub>±.05</sub></td><td align="right">1.230 <sub>±.09</sub></td><td align="right">0.790 <sub>±.03</sub></td><td align="right">0.171 <sub>±.05</sub></td><td align="right">0.265 <sub>±.04</sub></td><td align="right">0.275 <sub>±.04</sub></td><td align="right">1.570 <sub>±.01</sub></td><td align="right">0.622 <sub>±.03</sub></td><td align="right">0.230 <sub>±.08</sub></td><td align="right">0.320 <sub>±.05</sub></td><td align="right">0.246 <sub>±.06</sub></td></tr>
+<tr><td align="left">A-GEM</td><td align="right">0.429 <sub>±.14</sub></td><td align="right">0.566 <sub>±.05</sub></td><td align="right">0.535 <sub>±.06</sub></td><td align="right">1.312 <sub>±.19</sub></td><td align="right">0.787 <sub>±.02</sub></td><td align="right">0.168 <sub>±.06</sub></td><td align="right">0.237 <sub>±.08</sub></td><td align="right">0.252 <sub>±.07</sub></td><td align="right">1.622 <sub>±.10</sub></td><td align="right">0.613 <sub>±.05</sub></td><td align="right">0.263 <sub>±.04</sub></td><td align="right">0.337 <sub>±.04</sub></td><td align="right">0.274 <sub>±.03</sub></td></tr>
+<tr><td align="left"><b>RPR (ours)</b></td><td align="right"><b>0.455</b> <sub>±.04</sub></td><td align="right"><b>0.603</b> <sub>±.01</sub></td><td align="right"><b>0.587</b> <sub>±.01</sub></td><td align="right"><b>1.152</b> <sub>±.01</sub></td><td align="right"><b>0.807</b> <sub>±.01</sub></td><td align="right"><b>0.261</b> <sub>±.01</sub></td><td align="right"><b>0.310</b> <sub>±.03</sub></td><td align="right"><b>0.322</b> <sub>±.03</sub></td><td align="right"><b>1.509</b> <sub>±.04</sub></td><td align="right"><b>0.646</b> <sub>±.01</sub></td><td align="right"><b>0.288</b> <sub>±.04</sub></td><td align="right"><b>0.349</b> <sub>±.05</sub></td><td align="right"><b>0.294</b> <sub>±.06</sub></td></tr>
+</tbody>
+</table>
+
+RPR is best in every column here too, and it is also the steadiest: ±0.01 on four of the
+five source columns and on target Fam. ρ, where A-GEM swings by ±0.14 on source Fam. ρ and
+OD by ±0.14 on target ρ.
 
 ## Quick start of RPR
 
