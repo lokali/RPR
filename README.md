@@ -55,7 +55,7 @@ checkpoint-selection protocol.
 
 ## Quick start
 
-Three routes, from cheapest to most complete. Pick the one that matches what you want to
+Four routes, from cheapest to most complete. Pick the one that matches what you want to
 verify.
 
 ### Route 0 — check the published table (no GPU, no download of the full bundle, ~1 min)
