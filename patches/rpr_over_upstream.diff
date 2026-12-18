@@ -1,6 +1,6 @@
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/process/data_collector.py rel/boltz2_rpr/scripts/process/data_collector.py
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/process/data_collector.py rel2/boltz2_rpr/scripts/process/data_collector.py
 --- upstream/scripts/process/data_collector.py	2026-12-17 19:12:14.000000000 +0000
-+++ rel/boltz2_rpr/scripts/process/data_collector.py	2026-12-17 19:12:19.000000000 +0000
++++ rel2/boltz2_rpr/scripts/process/data_collector.py	2026-12-18 17:08:32.000000000 +0000
 @@ -1,6 +1,8 @@
 +import os
  from pathlib import Path
@@ -60,9 +60,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/process/dat
 +    default_manifest.unlink()
 +default_manifest.symlink_to("manifest_all.json")
 +print(f"Linked {default_manifest} -> manifest_all.json")
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/config.yaml rel/boltz2_rpr/scripts/train/config_aff/config.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/config.yaml rel2/boltz2_rpr/scripts/train/config_aff/config.yaml
 --- upstream/scripts/train/config_aff/config.yaml	2026-12-17 19:12:14.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/config.yaml	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/config.yaml	2026-12-18 17:08:33.000000000 +0000
 @@ -1,7 +1,7 @@
  defaults:
    - model: boltz2_affinity   # Architecture, loss weights, optimizer
@@ -81,9 +81,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
  
  # Trainer
  # Tune max_epochs and accumulate_grad_batches per experiment;
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/eval_pb_nc_PpI_ba.yaml rel/boltz2_rpr/scripts/train/config_aff/data/eval_pb_nc_PpI_ba.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/eval_pb_nc_PpI_ba.yaml rel2/boltz2_rpr/scripts/train/config_aff/data/eval_pb_nc_PpI_ba.yaml
 --- upstream/scripts/train/config_aff/data/eval_pb_nc_PpI_ba.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/data/eval_pb_nc_PpI_ba.yaml	2026-12-17 19:12:20.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/data/eval_pb_nc_PpI_ba.yaml	2026-12-18 17:08:32.000000000 +0000
 @@ -0,0 +1,53 @@
 +# v7 target-only stream.  manifest_trainval.json holds train + val only, so the test
 +# split cannot be reached: DatasetConfig.split names the validation records and sweeps
@@ -138,9 +138,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +return_val_symmetries: false
 +train_binder_pocket_conditioned_prop: 0.0
 +val_binder_pocket_conditioned_prop: 0.0
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/eval_pb_PpI_ba.yaml rel/boltz2_rpr/scripts/train/config_aff/data/eval_pb_PpI_ba.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/eval_pb_PpI_ba.yaml rel2/boltz2_rpr/scripts/train/config_aff/data/eval_pb_PpI_ba.yaml
 --- upstream/scripts/train/config_aff/data/eval_pb_PpI_ba.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/data/eval_pb_PpI_ba.yaml	2026-12-17 19:12:20.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/data/eval_pb_PpI_ba.yaml	2026-12-18 17:08:32.000000000 +0000
 @@ -0,0 +1,53 @@
 +# v7 target-only stream.  manifest_trainval.json holds train + val only, so the test
 +# split cannot be reached: DatasetConfig.split names the validation records and sweeps
@@ -195,9 +195,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +return_val_symmetries: false
 +train_binder_pocket_conditioned_prop: 0.0
 +val_binder_pocket_conditioned_prop: 0.0
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/eval_source_test.yaml rel/boltz2_rpr/scripts/train/config_aff/data/eval_source_test.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/eval_source_test.yaml rel2/boltz2_rpr/scripts/train/config_aff/data/eval_source_test.yaml
 --- upstream/scripts/train/config_aff/data/eval_source_test.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/data/eval_source_test.yaml	2026-12-17 19:12:20.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/data/eval_source_test.yaml	2026-12-18 17:08:32.000000000 +0000
 @@ -0,0 +1,52 @@
 +# v7 source-only stream.  Used by the two reference passes that must run over the
 +# source proxy and nothing else: the EWC Fisher diagonal, and the theta_0 per-sample
@@ -251,9 +251,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +return_val_symmetries: false
 +train_binder_pocket_conditioned_prop: 0.0
 +val_binder_pocket_conditioned_prop: 0.0
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/eval_target_test_v8.yaml rel/boltz2_rpr/scripts/train/config_aff/data/eval_target_test_v8.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/eval_target_test_v8.yaml rel2/boltz2_rpr/scripts/train/config_aff/data/eval_target_test_v8.yaml
 --- upstream/scripts/train/config_aff/data/eval_target_test_v8.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/data/eval_target_test_v8.yaml	2026-12-17 19:12:20.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/data/eval_target_test_v8.yaml	2026-12-18 17:08:32.000000000 +0000
 @@ -0,0 +1,53 @@
 +# v7 target-only stream.  manifest_trainval.json holds train + val only, so the test
 +# split cannot be reached: DatasetConfig.split names the validation records and sweeps
@@ -308,9 +308,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +return_val_symmetries: false
 +train_binder_pocket_conditioned_prop: 0.0
 +val_binder_pocket_conditioned_prop: 0.0
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/eval_target_val_v8.yaml rel/boltz2_rpr/scripts/train/config_aff/data/eval_target_val_v8.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/eval_target_val_v8.yaml rel2/boltz2_rpr/scripts/train/config_aff/data/eval_target_val_v8.yaml
 --- upstream/scripts/train/config_aff/data/eval_target_val_v8.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/data/eval_target_val_v8.yaml	2026-12-17 19:12:20.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/data/eval_target_val_v8.yaml	2026-12-18 17:08:32.000000000 +0000
 @@ -0,0 +1,53 @@
 +# v7 target-only stream.  manifest_trainval.json holds train + val only, so the test
 +# split cannot be reached: DatasetConfig.split names the validation records and sweeps
@@ -365,9 +365,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +return_val_symmetries: false
 +train_binder_pocket_conditioned_prop: 0.0
 +val_binder_pocket_conditioned_prop: 0.0
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/replay_dro_abs_v8off.yaml rel/boltz2_rpr/scripts/train/config_aff/data/replay_dro_abs_v8off.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/replay_dro_abs_v8off.yaml rel2/boltz2_rpr/scripts/train/config_aff/data/replay_dro_abs_v8off.yaml
 --- upstream/scripts/train/config_aff/data/replay_dro_abs_v8off.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/data/replay_dro_abs_v8off.yaml	2026-12-17 19:12:20.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/data/replay_dro_abs_v8off.yaml	2026-12-18 17:08:32.000000000 +0000
 @@ -0,0 +1,66 @@
 +# ABLATION A4: RPR with absolute per-family loss (no theta_0 baseline).
 +# Identical to replay_dro_v7.yaml except theta0_loss_path is absent.
@@ -435,9 +435,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +return_val_symmetries: false
 +train_binder_pocket_conditioned_prop: 0.3
 +val_binder_pocket_conditioned_prop: 0.3
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/replay_dro_abs_v8on.yaml rel/boltz2_rpr/scripts/train/config_aff/data/replay_dro_abs_v8on.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/replay_dro_abs_v8on.yaml rel2/boltz2_rpr/scripts/train/config_aff/data/replay_dro_abs_v8on.yaml
 --- upstream/scripts/train/config_aff/data/replay_dro_abs_v8on.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/data/replay_dro_abs_v8on.yaml	2026-12-17 19:12:20.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/data/replay_dro_abs_v8on.yaml	2026-12-18 17:08:32.000000000 +0000
 @@ -0,0 +1,66 @@
 +# ABLATION A4: RPR with absolute per-family loss (no theta_0 baseline).
 +# Identical to replay_dro_v7.yaml except theta0_loss_path is absent.
@@ -505,9 +505,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +return_val_symmetries: false
 +train_binder_pocket_conditioned_prop: 0.3
 +val_binder_pocket_conditioned_prop: 0.3
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/replay_dro_famuni_v8off.yaml rel/boltz2_rpr/scripts/train/config_aff/data/replay_dro_famuni_v8off.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/replay_dro_famuni_v8off.yaml rel2/boltz2_rpr/scripts/train/config_aff/data/replay_dro_famuni_v8off.yaml
 --- upstream/scripts/train/config_aff/data/replay_dro_famuni_v8off.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/data/replay_dro_famuni_v8off.yaml	2026-12-17 19:12:20.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/data/replay_dro_famuni_v8off.yaml	2026-12-18 17:08:32.000000000 +0000
 @@ -0,0 +1,67 @@
 +# ABLATION A1: family-equal replay.  Identical to replay_dro_v7.yaml except the
 +# source stream samples families uniformly (assay groups kept); run with dro_eta=0.
@@ -576,9 +576,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +return_val_symmetries: false
 +train_binder_pocket_conditioned_prop: 0.3
 +val_binder_pocket_conditioned_prop: 0.3
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/replay_dro_famuni_v8on.yaml rel/boltz2_rpr/scripts/train/config_aff/data/replay_dro_famuni_v8on.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/replay_dro_famuni_v8on.yaml rel2/boltz2_rpr/scripts/train/config_aff/data/replay_dro_famuni_v8on.yaml
 --- upstream/scripts/train/config_aff/data/replay_dro_famuni_v8on.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/data/replay_dro_famuni_v8on.yaml	2026-12-17 19:12:20.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/data/replay_dro_famuni_v8on.yaml	2026-12-18 17:08:32.000000000 +0000
 @@ -0,0 +1,67 @@
 +# ABLATION A1: family-equal replay.  Identical to replay_dro_v7.yaml except the
 +# source stream samples families uniformly (assay groups kept); run with dro_eta=0.
@@ -647,9 +647,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +return_val_symmetries: false
 +train_binder_pocket_conditioned_prop: 0.3
 +val_binder_pocket_conditioned_prop: 0.3
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/replay_dro_v8off.yaml rel/boltz2_rpr/scripts/train/config_aff/data/replay_dro_v8off.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/replay_dro_v8off.yaml rel2/boltz2_rpr/scripts/train/config_aff/data/replay_dro_v8off.yaml
 --- upstream/scripts/train/config_aff/data/replay_dro_v8off.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/data/replay_dro_v8off.yaml	2026-12-17 19:12:20.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/data/replay_dro_v8off.yaml	2026-12-18 17:08:32.000000000 +0000
 @@ -0,0 +1,65 @@
 +# v7 RPR (ours).  Same 1:1 mix as uniform replay; the source stream additionally
 +# carries a family map (group_id = protein family, 248 groups, not the stream index)
@@ -716,9 +716,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +return_val_symmetries: false
 +train_binder_pocket_conditioned_prop: 0.3
 +val_binder_pocket_conditioned_prop: 0.3
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/replay_dro_v8on_fam50.yaml rel/boltz2_rpr/scripts/train/config_aff/data/replay_dro_v8on_fam50.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/replay_dro_v8on_fam50.yaml rel2/boltz2_rpr/scripts/train/config_aff/data/replay_dro_v8on_fam50.yaml
 --- upstream/scripts/train/config_aff/data/replay_dro_v8on_fam50.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/data/replay_dro_v8on_fam50.yaml	2026-12-17 19:12:20.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/data/replay_dro_v8on_fam50.yaml	2026-12-18 17:08:32.000000000 +0000
 @@ -0,0 +1,86 @@
 +# Appendix experiment: RPR (ours) with the source proxy reduced to a random 50% of
 +# the protein families.  Generated by exp_p6p8/make_configs.py -- do not hand-edit.
@@ -806,9 +806,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +return_val_symmetries: false
 +train_binder_pocket_conditioned_prop: 0.3
 +val_binder_pocket_conditioned_prop: 0.3
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/replay_dro_v8on.yaml rel/boltz2_rpr/scripts/train/config_aff/data/replay_dro_v8on.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/replay_dro_v8on.yaml rel2/boltz2_rpr/scripts/train/config_aff/data/replay_dro_v8on.yaml
 --- upstream/scripts/train/config_aff/data/replay_dro_v8on.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/data/replay_dro_v8on.yaml	2026-12-17 19:12:20.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/data/replay_dro_v8on.yaml	2026-12-18 17:08:33.000000000 +0000
 @@ -0,0 +1,65 @@
 +# v7 RPR (ours).  Same 1:1 mix as uniform replay; the source stream additionally
 +# carries a family map (group_id = protein family, 248 groups, not the stream index)
@@ -875,9 +875,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +return_val_symmetries: false
 +train_binder_pocket_conditioned_prop: 0.3
 +val_binder_pocket_conditioned_prop: 0.3
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/replay_v8off.yaml rel/boltz2_rpr/scripts/train/config_aff/data/replay_v8off.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/replay_v8off.yaml rel2/boltz2_rpr/scripts/train/config_aff/data/replay_v8off.yaml
 --- upstream/scripts/train/config_aff/data/replay_v8off.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/data/replay_v8off.yaml	2026-12-17 19:12:20.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/data/replay_v8off.yaml	2026-12-18 17:08:33.000000000 +0000
 @@ -0,0 +1,61 @@
 +# v7 uniform replay: 1:1 target / source proxy.  Same sampler on both streams so the
 +# pairwise term fires on either side of the mix.
@@ -940,9 +940,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +return_val_symmetries: false
 +train_binder_pocket_conditioned_prop: 0.3
 +val_binder_pocket_conditioned_prop: 0.3
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/replay_v8on_fam50.yaml rel/boltz2_rpr/scripts/train/config_aff/data/replay_v8on_fam50.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/replay_v8on_fam50.yaml rel2/boltz2_rpr/scripts/train/config_aff/data/replay_v8on_fam50.yaml
 --- upstream/scripts/train/config_aff/data/replay_v8on_fam50.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/data/replay_v8on_fam50.yaml	2026-12-17 19:12:20.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/data/replay_v8on_fam50.yaml	2026-12-18 17:08:33.000000000 +0000
 @@ -0,0 +1,82 @@
 +# Appendix experiment: uniform replay with the source proxy reduced to a random 50%
 +# of the protein families.  Generated by exp_p6p8/make_configs.py -- do not hand-edit.
@@ -1026,9 +1026,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +return_val_symmetries: false
 +train_binder_pocket_conditioned_prop: 0.3
 +val_binder_pocket_conditioned_prop: 0.3
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/replay_v8on.yaml rel/boltz2_rpr/scripts/train/config_aff/data/replay_v8on.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/replay_v8on.yaml rel2/boltz2_rpr/scripts/train/config_aff/data/replay_v8on.yaml
 --- upstream/scripts/train/config_aff/data/replay_v8on.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/data/replay_v8on.yaml	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/data/replay_v8on.yaml	2026-12-18 17:08:33.000000000 +0000
 @@ -0,0 +1,61 @@
 +# v7 uniform replay: 1:1 target / source proxy.  Same sampler on both streams so the
 +# pairwise term fires on either side of the mix.
@@ -1091,9 +1091,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +return_val_symmetries: false
 +train_binder_pocket_conditioned_prop: 0.3
 +val_binder_pocket_conditioned_prop: 0.3
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/sourceonly_v8on.yaml rel/boltz2_rpr/scripts/train/config_aff/data/sourceonly_v8on.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/sourceonly_v8on.yaml rel2/boltz2_rpr/scripts/train/config_aff/data/sourceonly_v8on.yaml
 --- upstream/scripts/train/config_aff/data/sourceonly_v8on.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/data/sourceonly_v8on.yaml	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/data/sourceonly_v8on.yaml	2026-12-18 17:08:33.000000000 +0000
 @@ -0,0 +1,86 @@
 +# Appendix experiment: fine-tuning on the source proxy stream alone.
 +# Generated by exp_p6p8/make_configs.py -- do not hand-edit.
@@ -1181,9 +1181,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +return_val_symmetries: false
 +train_binder_pocket_conditioned_prop: 0.3
 +val_binder_pocket_conditioned_prop: 0.3
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/target_dro_v8off.yaml rel/boltz2_rpr/scripts/train/config_aff/data/target_dro_v8off.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/target_dro_v8off.yaml rel2/boltz2_rpr/scripts/train/config_aff/data/target_dro_v8off.yaml
 --- upstream/scripts/train/config_aff/data/target_dro_v8off.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/data/target_dro_v8off.yaml	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/data/target_dro_v8off.yaml	2026-12-18 17:08:33.000000000 +0000
 @@ -0,0 +1,56 @@
 +# ABLATION A2: no rehearsal.  target_v7.yaml plus a family map on the target stream,
 +# so group-DRO (absolute loss, no theta_0) runs over target training families.
@@ -1241,9 +1241,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +return_val_symmetries: false
 +train_binder_pocket_conditioned_prop: 0.3
 +val_binder_pocket_conditioned_prop: 0.3
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/target_dro_v8on.yaml rel/boltz2_rpr/scripts/train/config_aff/data/target_dro_v8on.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/target_dro_v8on.yaml rel2/boltz2_rpr/scripts/train/config_aff/data/target_dro_v8on.yaml
 --- upstream/scripts/train/config_aff/data/target_dro_v8on.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/data/target_dro_v8on.yaml	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/data/target_dro_v8on.yaml	2026-12-18 17:08:33.000000000 +0000
 @@ -0,0 +1,56 @@
 +# ABLATION A2: no rehearsal.  target_v7.yaml plus a family map on the target stream,
 +# so group-DRO (absolute loss, no theta_0) runs over target training families.
@@ -1301,9 +1301,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +return_val_symmetries: false
 +train_binder_pocket_conditioned_prop: 0.3
 +val_binder_pocket_conditioned_prop: 0.3
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/target_v8off.yaml rel/boltz2_rpr/scripts/train/config_aff/data/target_v8off.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/target_v8off.yaml rel2/boltz2_rpr/scripts/train/config_aff/data/target_v8off.yaml
 --- upstream/scripts/train/config_aff/data/target_v8off.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/data/target_v8off.yaml	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/data/target_v8off.yaml	2026-12-18 17:08:33.000000000 +0000
 @@ -0,0 +1,53 @@
 +# v7 target-only stream.  manifest_trainval.json holds train + val only, so the test
 +# split cannot be reached: DatasetConfig.split names the validation records and sweeps
@@ -1358,9 +1358,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +return_val_symmetries: false
 +train_binder_pocket_conditioned_prop: 0.3
 +val_binder_pocket_conditioned_prop: 0.3
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/target_v8on.yaml rel/boltz2_rpr/scripts/train/config_aff/data/target_v8on.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/data/target_v8on.yaml rel2/boltz2_rpr/scripts/train/config_aff/data/target_v8on.yaml
 --- upstream/scripts/train/config_aff/data/target_v8on.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/data/target_v8on.yaml	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/data/target_v8on.yaml	2026-12-18 17:08:33.000000000 +0000
 @@ -0,0 +1,53 @@
 +# v7 target-only stream.  manifest_trainval.json holds train + val only, so the test
 +# split cannot be reached: DatasetConfig.split names the validation records and sweeps
@@ -1415,9 +1415,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +return_val_symmetries: false
 +train_binder_pocket_conditioned_prop: 0.3
 +val_binder_pocket_conditioned_prop: 0.3
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/model/boltz2_affinity.yaml rel/boltz2_rpr/scripts/train/config_aff/model/boltz2_affinity.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/model/boltz2_affinity.yaml rel2/boltz2_rpr/scripts/train/config_aff/model/boltz2_affinity.yaml
 --- upstream/scripts/train/config_aff/model/boltz2_affinity.yaml	2026-12-17 19:12:14.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/model/boltz2_affinity.yaml	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/model/boltz2_affinity.yaml	2026-12-18 17:08:33.000000000 +0000
 @@ -179,6 +179,18 @@
  
  # Training Arguments
@@ -1437,9 +1437,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
    recycling_steps: 3
    sampling_steps: 20
    diffusion_multiplicity: 16
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/paths/example.yaml rel/boltz2_rpr/scripts/train/config_aff/paths/example.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/paths/example.yaml rel2/boltz2_rpr/scripts/train/config_aff/paths/example.yaml
 --- upstream/scripts/train/config_aff/paths/example.yaml	2026-12-17 19:12:14.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/paths/example.yaml	1970-01-01 00:00:00.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/paths/example.yaml	1970-01-01 00:00:00.000000000 +0000
 @@ -1,16 +0,0 @@
 -# Fill in your paths and copy this file:  cp conf/paths/example.yaml conf/paths/local.yaml
 -
@@ -1457,9 +1457,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 -
 -# Number of training samples
 -samples_per_epoch: 317
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/paths/release.yaml rel/boltz2_rpr/scripts/train/config_aff/paths/release.yaml
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/config_aff/paths/release.yaml rel2/boltz2_rpr/scripts/train/config_aff/paths/release.yaml
 --- upstream/scripts/train/config_aff/paths/release.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/config_aff/paths/release.yaml	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/config_aff/paths/release.yaml	2026-12-18 17:08:33.000000000 +0000
 @@ -0,0 +1,17 @@
 +# Paths for the released pipeline.  Everything is read from environment variables so
 +# that no absolute path from the authors' cluster survives in the configs.
@@ -1478,9 +1478,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/confi
 +output_dir: ${oc.env:RPR_OUT}
 +split_file: ${oc.env:RPR_DATA}/val_names_v8.txt
 +samples_per_epoch: 15516
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/fisher_entry.py rel/boltz2_rpr/scripts/train/fisher_entry.py
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/fisher_entry.py rel2/boltz2_rpr/scripts/train/fisher_entry.py
 --- upstream/scripts/train/fisher_entry.py	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/fisher_entry.py	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/fisher_entry.py	2026-12-18 17:08:33.000000000 +0000
 @@ -0,0 +1,81 @@
 +"""Estimate the EWC Fisher diagonal under exactly the training-time configuration.
 +
@@ -1563,9 +1563,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/fishe
 +
 +if __name__ == "__main__":
 +    main(sys.argv[1], sys.argv[2:])
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/theta0_entry.py rel/boltz2_rpr/scripts/train/theta0_entry.py
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/theta0_entry.py rel2/boltz2_rpr/scripts/train/theta0_entry.py
 --- upstream/scripts/train/theta0_entry.py	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/theta0_entry.py	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/theta0_entry.py	2026-12-18 17:08:33.000000000 +0000
 @@ -0,0 +1,128 @@
 +"""Cache each source sample's affinity loss under the pretrained theta_0.
 +
@@ -1695,9 +1695,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/theta
 +
 +if __name__ == "__main__":
 +    main(sys.argv[1], sys.argv[2:])
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/trainv2.py rel/boltz2_rpr/scripts/train/trainv2.py
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/trainv2.py rel2/boltz2_rpr/scripts/train/trainv2.py
 --- upstream/scripts/train/trainv2.py	2026-12-17 19:12:14.000000000 +0000
-+++ rel/boltz2_rpr/scripts/train/trainv2.py	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/scripts/train/trainv2.py	2026-12-18 17:08:33.000000000 +0000
 @@ -3,6 +3,7 @@
  import string
  import sys
@@ -1766,9 +1766,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/scripts/train/train
  
      trainer = pl.Trainer(
          default_root_dir=str(dirpath),
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/module/trainingv3.py rel/boltz2_rpr/src/boltz/data/module/trainingv3.py
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/module/trainingv3.py rel2/boltz2_rpr/src/boltz/data/module/trainingv3.py
 --- upstream/src/boltz/data/module/trainingv3.py	2026-12-17 19:12:14.000000000 +0000
-+++ rel/boltz2_rpr/src/boltz/data/module/trainingv3.py	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/src/boltz/data/module/trainingv3.py	2026-12-18 17:08:33.000000000 +0000
 @@ -1,9 +1,12 @@
  import dataclasses
 +import hashlib
@@ -2109,9 +2109,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/modu
          self._val_set = ValidationDataset(
              datasets=train if cfg.overfit is not None else val,
              seed=cfg.random_seed,
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/msa/mmseqs2.py rel/boltz2_rpr/src/boltz/data/msa/mmseqs2.py
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/msa/mmseqs2.py rel2/boltz2_rpr/src/boltz/data/msa/mmseqs2.py
 --- upstream/src/boltz/data/msa/mmseqs2.py	2026-12-17 19:12:14.000000000 +0000
-+++ rel/boltz2_rpr/src/boltz/data/msa/mmseqs2.py	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/src/boltz/data/msa/mmseqs2.py	2026-12-18 17:08:33.000000000 +0000
 @@ -77,7 +77,7 @@
                  res = requests.post(
                      f"{host_url}/{submission_endpoint}",
@@ -2181,9 +2181,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/msa/
              else:
                  break
          with open(path, "wb") as out:
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/parse/schema.py rel/boltz2_rpr/src/boltz/data/parse/schema.py
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/parse/schema.py rel2/boltz2_rpr/src/boltz/data/parse/schema.py
 --- upstream/src/boltz/data/parse/schema.py	2026-12-17 19:12:14.000000000 +0000
-+++ rel/boltz2_rpr/src/boltz/data/parse/schema.py	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/src/boltz/data/parse/schema.py	2026-12-18 17:08:33.000000000 +0000
 @@ -1232,7 +1232,7 @@
                      affinity_mw = AllChem.Descriptors.MolWt(ref_mol)
  
@@ -2247,9 +2247,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/pars
      exclude = exclude_flag(mol, includeRDKitSanitization=False)
  
      if exclude:
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/sample/assay.py rel/boltz2_rpr/src/boltz/data/sample/assay.py
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/sample/assay.py rel2/boltz2_rpr/src/boltz/data/sample/assay.py
 --- upstream/src/boltz/data/sample/assay.py	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/src/boltz/data/sample/assay.py	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/src/boltz/data/sample/assay.py	2026-12-18 17:08:34.000000000 +0000
 @@ -0,0 +1,108 @@
 +"""Assay-grouped sampling, following Algorithm 4 of the Boltz-2 paper.
 +
@@ -2359,9 +2359,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/samp
 +                yield emit(self._loose[random.randint(0, n_loose)])
 +            else:
 +                yield emit(random.randint(0, len(records)))
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/sample/family_assay.py rel/boltz2_rpr/src/boltz/data/sample/family_assay.py
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/sample/family_assay.py rel2/boltz2_rpr/src/boltz/data/sample/family_assay.py
 --- upstream/src/boltz/data/sample/family_assay.py	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/src/boltz/data/sample/family_assay.py	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/src/boltz/data/sample/family_assay.py	2026-12-18 17:08:34.000000000 +0000
 @@ -0,0 +1,90 @@
 +"""Family-balanced assay sampling, for ablation A1 (family-equal replay).
 +
@@ -2453,9 +2453,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/samp
 +                for i in random.choice(allidx, size=self.group_size,
 +                                       replace=len(allidx) < self.group_size):
 +                    yield emit(i)
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/sample/family.py rel/boltz2_rpr/src/boltz/data/sample/family.py
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/sample/family.py rel2/boltz2_rpr/src/boltz/data/sample/family.py
 --- upstream/src/boltz/data/sample/family.py	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/src/boltz/data/sample/family.py	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/src/boltz/data/sample/family.py	2026-12-18 17:08:34.000000000 +0000
 @@ -0,0 +1,59 @@
 +"""Temperature sampler over protein families.
 +
@@ -2516,9 +2516,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/samp
 +            chains = [c for c in record.chains if c.valid]
 +            interfaces = [i for i in record.interfaces if i.valid]
 +            yield Sample(record=replace(record, chains=chains, interfaces=interfaces))
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/sample/sequential.py rel/boltz2_rpr/src/boltz/data/sample/sequential.py
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/sample/sequential.py rel2/boltz2_rpr/src/boltz/data/sample/sequential.py
 --- upstream/src/boltz/data/sample/sequential.py	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/src/boltz/data/sample/sequential.py	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/src/boltz/data/sample/sequential.py	2026-12-18 17:08:34.000000000 +0000
 @@ -0,0 +1,52 @@
 +"""Deterministic enumeration of a record list, for reference passes.
 +
@@ -2572,9 +2572,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/data/samp
 +                interfaces = [i for i in record.interfaces if i.valid]
 +                yield Sample(record=replace(record, chains=chains,
 +                                            interfaces=interfaces))
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/layers/pairformer.py rel/boltz2_rpr/src/boltz/model/layers/pairformer.py
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/layers/pairformer.py rel2/boltz2_rpr/src/boltz/model/layers/pairformer.py
 --- upstream/src/boltz/model/layers/pairformer.py	2026-12-17 19:12:14.000000000 +0000
-+++ rel/boltz2_rpr/src/boltz/model/layers/pairformer.py	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/src/boltz/model/layers/pairformer.py	2026-12-18 17:08:34.000000000 +0000
 @@ -195,6 +195,7 @@
                      pair_mask,
                      chunk_size_tri_attn,
@@ -2591,9 +2591,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/lay
                  )
              else:
                  z = layer(
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/loss/affinity.py rel/boltz2_rpr/src/boltz/model/loss/affinity.py
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/loss/affinity.py rel2/boltz2_rpr/src/boltz/model/loss/affinity.py
 --- upstream/src/boltz/model/loss/affinity.py	2026-12-17 19:12:14.000000000 +0000
-+++ rel/boltz2_rpr/src/boltz/model/loss/affinity.py	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/src/boltz/model/loss/affinity.py	2026-12-18 17:08:34.000000000 +0000
 @@ -402,4 +402,49 @@
  
      loss_dict['affinity_total_loss'] = total_loss.detach()
@@ -2646,399 +2646,164 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/los
 +        per = per + binary_weight * b
 +        batch = batch + binary_weight * b.sum() / bin_m.sum().clamp(min=1)
 +    return per, batch
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/loss/agem.py rel/boltz2_rpr/src/boltz/model/loss/agem.py
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/loss/agem.py rel2/boltz2_rpr/src/boltz/model/loss/agem.py
 --- upstream/src/boltz/model/loss/agem.py	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/src/boltz/model/loss/agem.py	2026-12-17 19:12:21.000000000 +0000
-@@ -0,0 +1,85 @@
-+"""A-GEM (Averaged Gradient Episodic Memory) CL baseline [Chaudhry et al. 2019].
++++ rel2/boltz2_rpr/src/boltz/model/loss/agem.py	2026-12-18 17:08:34.000000000 +0000
+@@ -0,0 +1,27 @@
++"""Re-export shim: A-GEM episodic memory and gradient projection.
 +
-+Keeps a small episodic memory of source (old-task) samples. Before each optimizer
-+step, the current gradient g (already populated by Lightning's backward) is checked
-+against a reference gradient g_ref computed on a random memory batch. If they
-+conflict (<g, g_ref> < 0), g is projected to remove the conflicting component:
++The implementation lives in `baselines/agem.py` at the root of the RPR repository,
++where all of the Table 3 objectives are kept together and can be read without the
++fork.  This module exists so that the fork keeps importing it by its own path,
++`boltz.model.loss.agem`, exactly as upstream Boltz-2 would.
 +
-+    g_tilde = g - (<g, g_ref> / <g_ref, g_ref>) * g_ref
-+
-+so the update never increases the loss on the source memory. Otherwise g is kept.
++If you vendor `boltz2_rpr/` on its own, copy `baselines/` next to it, or put the RPR
++repository root on PYTHONPATH.
 +"""
-+import random
-+from collections import deque
++import sys
++from pathlib import Path
 +
-+import torch
++_REPO_ROOT = Path(__file__).resolve().parents[5]
++if str(_REPO_ROOT) not in sys.path:
++    sys.path.insert(0, str(_REPO_ROOT))
 +
++try:
++    from baselines.agem import AGEMMemory, GroupAGEMMemory, project  # noqa: F401
++except ModuleNotFoundError as exc:  # pragma: no cover - configuration error
++    raise ModuleNotFoundError(
++        "cannot import baselines.agem: expected the RPR repository root at "
++        f"{_REPO_ROOT}, holding baselines/agem.py. Put the repository root on "
++        "PYTHONPATH if you have moved boltz2_rpr/ elsewhere."
++    ) from exc
 +
-+class AGEMMemory:
-+    def __init__(self, capacity: int = 32):
-+        self.buf = deque(maxlen=int(capacity))
-+
-+    def add(self, batch):
-+        # store a detached CPU copy so GPU memory is not held hostage
-+        cpu = {}
-+        for k, v in batch.items():
-+            cpu[k] = v.detach().to("cpu") if torch.is_tensor(v) else v
-+        self.buf.append(cpu)
-+
-+    def sample(self):
-+        return random.choice(self.buf) if self.buf else None
-+
-+    def __len__(self):
-+        return len(self.buf)
-+
-+
-+class GroupAGEMMemory:
-+    """Per-proxy-group episodic memory for Group-Robust A-GEM (ours).
-+
-+    Vanilla A-GEM averages ALL source samples into one reference gradient, so a
-+    single easy proxy can dominate and a hard proxy still gets forgotten. We keep
-+    a SEPARATE memory per proxy group (e.g. small-molecule vs big-set source) and,
-+    at each step, project the target gradient against the WORST-conflicting group
-+    -- the multi-proxy / worst-group idea, realised through A-GEM's projection.
-+    """
-+    def __init__(self, capacity: int = 32):
-+        self.bufs = {}          # group_id -> deque
-+        self.capacity = int(capacity)
-+
-+    def add(self, batch, gid):
-+        gid = int(gid)
-+        if gid not in self.bufs:
-+            self.bufs[gid] = deque(maxlen=self.capacity)
-+        cpu = {k: (v.detach().to("cpu") if torch.is_tensor(v) else v)
-+               for k, v in batch.items()}
-+        self.bufs[gid].append(cpu)
-+
-+    def groups(self):
-+        return [g for g, b in self.bufs.items() if len(b) > 0]
-+
-+    def sample(self, gid):
-+        b = self.bufs.get(int(gid))
-+        return random.choice(b) if b else None
-+
-+    def total(self):
-+        return sum(len(b) for b in self.bufs.values())
-+
-+    def __len__(self):
-+        return self.total()
-+
-+
-+def project(grad, grad_ref):
-+    """A-GEM projection. grad/grad_ref: dict name->tensor. Returns projected grad
-+    dict and the dot product (for logging). In-place safe (returns new tensors)."""
-+    dot = torch.zeros((), device=next(iter(grad.values())).device)
-+    ref_sq = torch.zeros_like(dot)
-+    for n, gr in grad_ref.items():
-+        if n in grad:
-+            dot = dot + (grad[n] * gr).sum()
-+            ref_sq = ref_sq + (gr * gr).sum()
-+    if dot.item() >= 0 or ref_sq.item() <= 0:
-+        return grad, dot.item()
-+    coef = dot / ref_sq
-+    proj = {n: (grad[n] - coef * grad_ref[n] if n in grad_ref else grad[n])
-+            for n in grad}
-+    return proj, dot.item()
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/loss/distill.py rel/boltz2_rpr/src/boltz/model/loss/distill.py
++__all__ = ["AGEMMemory", "GroupAGEMMemory", "project"]
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/loss/distill.py rel2/boltz2_rpr/src/boltz/model/loss/distill.py
 --- upstream/src/boltz/model/loss/distill.py	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/src/boltz/model/loss/distill.py	2026-12-17 19:12:21.000000000 +0000
-@@ -0,0 +1,61 @@
-+"""LwF-style output distillation CL baseline for the affinity head.
++++ rel2/boltz2_rpr/src/boltz/model/loss/distill.py	2026-12-18 17:08:34.000000000 +0000
+@@ -0,0 +1,27 @@
++"""Re-export shim: LwF-style output distillation (OD).
 +
-+Teacher = frozen snapshot of the (pretrained) affinity module(s), taken lazily at
-+the first training forward, AFTER the checkpoint weights are loaded. On source
-+(old-task) samples the student's affinity predictions are pulled toward the
-+teacher's outputs, preserving source behaviour without needing source labels
-+[Li & Hoiem, "Learning without Forgetting", 2017].
++The implementation lives in `baselines/distill.py` at the root of the RPR repository,
++where all of the Table 3 objectives are kept together and can be read without the
++fork.  This module exists so that the fork keeps importing it by its own path,
++`boltz.model.loss.distill`, exactly as upstream Boltz-2 would.
++
++If you vendor `boltz2_rpr/` on its own, copy `baselines/` next to it, or put the RPR
++repository root on PYTHONPATH.
 +"""
-+import copy
++import sys
++from pathlib import Path
 +
-+import torch
-+import torch.nn.functional as F
++_REPO_ROOT = Path(__file__).resolve().parents[5]
++if str(_REPO_ROOT) not in sys.path:
++    sys.path.insert(0, str(_REPO_ROOT))
 +
++try:
++    from baselines.distill import OutputDistiller  # noqa: F401
++except ModuleNotFoundError as exc:  # pragma: no cover - configuration error
++    raise ModuleNotFoundError(
++        "cannot import baselines.distill: expected the RPR repository root at "
++        f"{_REPO_ROOT}, holding baselines/distill.py. Put the repository root on "
++        "PYTHONPATH if you have moved boltz2_rpr/ elsewhere."
++    ) from exc
 +
-+class OutputDistiller:
-+    def __init__(self, lam: float = 1.0):
-+        self.lam = float(lam)
-+        self.teacher1 = None
-+        self.teacher2 = None
-+        self.teacher = None
-+        self.ready = False
-+
-+    def snapshot(self, model):
-+        """Freeze a deep copy of the current affinity module(s) as the teacher."""
-+        if model.affinity_ensemble:
-+            self.teacher1 = copy.deepcopy(model.affinity_module1).eval()
-+            self.teacher2 = copy.deepcopy(model.affinity_module2).eval()
-+            for p in self.teacher1.parameters():
-+                p.requires_grad_(False)
-+            for p in self.teacher2.parameters():
-+                p.requires_grad_(False)
-+        else:
-+            self.teacher = copy.deepcopy(model.affinity_module).eval()
-+            for p in self.teacher.parameters():
-+                p.requires_grad_(False)
-+        self.ready = True
-+
-+    @torch.no_grad()
-+    def teacher_pred(self, ensemble, *, s_inputs, z, x_pred, feats, use_kernels):
-+        if ensemble:
-+            o1 = self.teacher1(s_inputs=s_inputs, z=z, x_pred=x_pred,
-+                               feats=feats, multiplicity=1, use_kernels=use_kernels)
-+            o2 = self.teacher2(s_inputs=s_inputs, z=z, x_pred=x_pred,
-+                               feats=feats, multiplicity=1, use_kernels=use_kernels)
-+            return o1["affinity_pred_value"].detach(), o2["affinity_pred_value"].detach()
-+        o = self.teacher(s_inputs=s_inputs, z=z, x_pred=x_pred,
-+                         feats=feats, multiplicity=1, use_kernels=use_kernels)
-+        return o["affinity_pred_value"].detach(), None
-+
-+    def kd_loss(self, out, ensemble):
-+        """MSE(student, teacher) over affinity predictions. None if unavailable."""
-+        if ensemble:
-+            if "affinity_pred_teacher1" not in out:
-+                return None
-+            l = F.mse_loss(out["affinity_pred_value1"], out["affinity_pred_teacher1"]) \
-+                + F.mse_loss(out["affinity_pred_value2"], out["affinity_pred_teacher2"])
-+        else:
-+            if "affinity_pred_teacher" not in out:
-+                return None
-+            l = F.mse_loss(out["affinity_pred_value"], out["affinity_pred_teacher"])
-+        return self.lam * l
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/loss/fisher.py rel/boltz2_rpr/src/boltz/model/loss/fisher.py
++__all__ = ["OutputDistiller"]
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/loss/fisher.py rel2/boltz2_rpr/src/boltz/model/loss/fisher.py
 --- upstream/src/boltz/model/loss/fisher.py	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/src/boltz/model/loss/fisher.py	2026-12-17 19:12:21.000000000 +0000
-@@ -0,0 +1,64 @@
-+"""Diagonal Fisher estimation for EWC, computed on the source proxy at theta_0.
++++ rel2/boltz2_rpr/src/boltz/model/loss/fisher.py	2026-12-18 17:08:34.000000000 +0000
+@@ -0,0 +1,27 @@
++"""Re-export shim: diagonal Fisher estimation for EWC.
 +
-+EWC weights each parameter's anchor penalty by how much the source task depends on
-+it, F_i * (theta_i - theta0_i)^2, where L2-SP uses F_i = 1 throughout.  Without a
-+Fisher the two are the same algorithm -- which is what this codebase was running:
-+ParamAnchor was constructed without one, and its own docstring notes that EWC then
-+"reduces to L2-SP".
++The implementation lives in `baselines/fisher.py` at the root of the RPR repository,
++where all of the Table 3 objectives are kept together and can be read without the
++fork.  This module exists so that the fork keeps importing it by its own path,
++`boltz.model.loss.fisher`, exactly as upstream Boltz-2 would.
 +
-+The original Fisher is defined on the source task's own data, which is unavailable
-+here.  We estimate it on the reconstructed proxy and label it as such: it captures
-+which parameters the proxy's small-molecule affinities depend on, not the original
-+training distribution.  For the regression head the log-likelihood is Gaussian, so
-+the per-sample score is the gradient of the squared error.
++If you vendor `boltz2_rpr/` on its own, copy `baselines/` next to it, or put the RPR
++repository root on PYTHONPATH.
 +"""
-+import torch
++import sys
++from pathlib import Path
 +
++_REPO_ROOT = Path(__file__).resolve().parents[5]
++if str(_REPO_ROOT) not in sys.path:
++    sys.path.insert(0, str(_REPO_ROOT))
 +
-+@torch.enable_grad()
-+def estimate_fisher_diagonal(model, batches, loss_fn, max_batches: int = 2000,
-+                             log_every: int = 200):
-+    """Accumulate E[(d log p / d theta)^2] over proxy batches.
++try:
++    from baselines.fisher import estimate_fisher_diagonal, normalise_fisher  # noqa: F401
++except ModuleNotFoundError as exc:  # pragma: no cover - configuration error
++    raise ModuleNotFoundError(
++        "cannot import baselines.fisher: expected the RPR repository root at "
++        f"{_REPO_ROOT}, holding baselines/fisher.py. Put the repository root on "
++        "PYTHONPATH if you have moved boltz2_rpr/ elsewhere."
++    ) from exc
 +
-+    Parameters
-+    ----------
-+    model : the model at theta_0; only trainable parameters are covered.
-+    batches : iterable of batches to score.
-+    loss_fn : callable(model, batch) -> scalar loss whose gradient is the score.
-+    max_batches : cap on how many batches contribute.
-+    """
-+    fisher = {n: torch.zeros_like(p) for n, p in model.named_parameters()
-+              if p.requires_grad}
-+    n_used = 0
-+    for i, batch in enumerate(batches):
-+        if i >= max_batches:
-+            break
-+        model.zero_grad(set_to_none=True)
-+        loss = loss_fn(model, batch)
-+        if loss is None or not torch.isfinite(loss):
-+            continue
-+        loss.backward()
-+        for n, p in model.named_parameters():
-+            if p.requires_grad and p.grad is not None:
-+                fisher[n] += p.grad.detach() ** 2
-+        n_used += 1
-+        if log_every and n_used % log_every == 0:
-+            print(f"  fisher: {n_used} batches", flush=True)
-+    if n_used == 0:
-+        raise RuntimeError("Fisher estimation saw no usable batch")
-+    for n in fisher:
-+        fisher[n] /= n_used
-+    model.zero_grad(set_to_none=True)
-+    return fisher, n_used
-+
-+
-+def normalise_fisher(fisher, eps: float = 1e-12):
-+    """Scale the diagonal to mean 1 so lambda keeps the meaning it has in L2-SP.
-+
-+    Without this the EWC penalty differs from L2-SP by an arbitrary factor equal to
-+    the mean Fisher, and a lambda tuned for one would be meaningless for the other.
-+    """
-+    total = sum(f.sum() for f in fisher.values())
-+    count = sum(f.numel() for f in fisher.values())
-+    mean = (total / max(count, 1)).clamp(min=eps)
-+    return {n: f / mean for n, f in fisher.items()}
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/loss/group_dro.py rel/boltz2_rpr/src/boltz/model/loss/group_dro.py
++__all__ = ["estimate_fisher_diagonal", "normalise_fisher"]
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/loss/group_dro.py rel2/boltz2_rpr/src/boltz/model/loss/group_dro.py
 --- upstream/src/boltz/model/loss/group_dro.py	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/src/boltz/model/loss/group_dro.py	2026-12-17 19:12:21.000000000 +0000
-@@ -0,0 +1,130 @@
-+"""Online group-DRO for source-proxy rehearsal (ours: Robust Proxy Rehearsal).
++++ rel2/boltz2_rpr/src/boltz/model/loss/group_dro.py	2026-12-18 17:08:34.000000000 +0000
+@@ -0,0 +1,27 @@
++"""Re-export shim: the RPR objective and its adaptive family weights.
 +
-+Objective (paper): min_theta  R_T(theta) + lambda * max_g [Delta_g(theta) - eps]_+
-+where Delta_g = R_{Q_g}(theta) - R_{Q_g}(theta_0) is the per-proxy-group degradation
-+relative to the pretrained model, over source-proxy groups g.
++The implementation lives in `baselines/group_dro.py` at the root of the RPR repository,
++where all of the Table 3 objectives are kept together and can be read without the
++fork.  This module exists so that the fork keeps importing it by its own path,
++`boltz.model.loss.group_dro`, exactly as upstream Boltz-2 would.
 +
-+We approximate the max over groups with Sagawa-style online group-DRO: keep an
-+adversarial distribution q over source groups, upweight the worst (highest-degradation)
-+group, and weight each source sample's degradation term by q[g]. Target (Stream B)
-+samples are always included with weight 1 (they form R_T). batch_size=1 friendly.
-+
-+group_id convention in the batch: 0 = target (Stream B); >=1 = source-proxy groups.
-+Delta per sample = affinity_loss - baseline, where baseline is a cached theta_0 loss
-+if provided (feature 'theta0_loss'), else 0 (absolute-loss variant).
++If you vendor `boltz2_rpr/` on its own, copy `baselines/` next to it, or put the RPR
++repository root on PYTHONPATH.
 +"""
-+import torch
++import sys
++from pathlib import Path
 +
++_REPO_ROOT = Path(__file__).resolve().parents[5]
++if str(_REPO_ROOT) not in sys.path:
++    sys.path.insert(0, str(_REPO_ROOT))
 +
-+class OnlineGroupDRO:
-+    def __init__(self, n_source_groups: int, eta: float = 0.05,
-+                 lam: float = 1.0, eps: float = 0.0, ema_decay: float = 0.9):
-+        self.n = max(int(n_source_groups), 1)
-+        self.q = torch.ones(self.n) / self.n   # adversarial weights over source groups
-+        self.eta = float(eta)
-+        self.lam = float(lam)
-+        self.eps = float(eps)
-+        # With 248 groups and five samples per batch, a step touches at most five of
-+        # them, so driving q with the instantaneous per-sample excess makes it chase
-+        # sampling noise rather than the worst group.  Track a per-group EMA of the
-+        # excess and let the adversary follow that instead.
-+        self.ema_decay = float(ema_decay)
-+        self.ema = torch.zeros(self.n)
-+        self.seen = torch.zeros(self.n)
++try:
++    from baselines.group_dro import OnlineGroupDRO  # noqa: F401
++except ModuleNotFoundError as exc:  # pragma: no cover - configuration error
++    raise ModuleNotFoundError(
++        "cannot import baselines.group_dro: expected the RPR repository root at "
++        f"{_REPO_ROOT}, holding baselines/group_dro.py. Put the repository root on "
++        "PYTHONPATH if you have moved boltz2_rpr/ elsewhere."
++    ) from exc
 +
-+    def _to(self, device):
-+        if self.q.device != device:
-+            self.q = self.q.to(device)
-+            self.ema = self.ema.to(device)
-+            self.seen = self.seen.to(device)
-+
-+    def step(self, group_id: int, affinity_loss: torch.Tensor,
-+             baseline: float = 0.0):
-+        """Return the (weighted) contribution of this sample to the total loss.
-+
-+        group_id == 0  -> target sample: contributes affinity_loss (weight 1).
-+        group_id >= 1  -> source group g=group_id-1: contributes
-+                          lam * n_src * q[g] * relu(Delta - eps),
-+                          with q updated by exponentiated gradient ascent on Delta.
-+        """
-+        if group_id == 0:
-+            return affinity_loss  # R_T term
-+        g = int(group_id) - 1
-+        if g < 0 or g >= self.n:
-+            g = min(max(g, 0), self.n - 1)
-+        self._to(affinity_loss.device)
-+        delta = affinity_loss - baseline
-+        excess = torch.clamp(delta - self.eps, min=0.0)
-+        # adversary update (detached): upweight the worst source group, driven by the
-+        # group's smoothed excess.  The first observation seeds the EMA directly so a
-+        # group is not held near zero by its initialisation.
-+        with torch.no_grad():
-+            e = excess.detach()
-+            if self.seen[g] == 0:
-+                self.ema[g] = e
-+                self.seen[g] = 1
-+            else:
-+                self.ema[g] = self.ema_decay * self.ema[g] + (1 - self.ema_decay) * e
-+            self.q[g] = self.q[g] * torch.exp(self.eta * self.ema[g])
-+            self.q = self.q / self.q.sum().clamp(min=1e-12)
-+            w = (self.lam * self.n * self.q[g]).detach()
-+        return w * excess
-+
-+    def step_samples(self, groups: torch.Tensor, losses: torch.Tensor,
-+                     baselines: torch.Tensor) -> torch.Tensor:
-+        """Per-record RPR term for one training step.
-+
-+        groups    [k] source-group index in 0..n-1 (i.e. group_id - 1)
-+        losses    [k] per-record affinity loss (absolute + binary)
-+        baselines [k] the same loss at theta_0 (zeros for the absolute variant)
-+        Returns mean_i lam * n * q[g_i] * relu(Delta_i - eps).
-+
-+        Must be called on EVERY step on EVERY rank, with k=0 on target batches: the
-+        per-group excess sums and counts are all-reduced so that all ranks hold the
-+        same q.  Skipping the call on one rank would desynchronise the collective.
-+        q lives in log space; with eta=1 the multiplicative form overflows after a few
-+        hundred updates of a group.
-+        """
-+        dev = losses.device
-+        self._to(dev)
-+        if not hasattr(self, "logq") or self.logq.device != dev:
-+            self.logq = torch.log(self.q.clamp(min=1e-30)).to(dev)
-+        g = groups.to(dev).long().clamp(0, self.n - 1)
-+        excess = torch.clamp(losses - baselines - self.eps, min=0.0)
-+        with torch.no_grad():
-+            S = torch.zeros(self.n, device=dev, dtype=torch.float32)
-+            C = torch.zeros(self.n, device=dev, dtype=torch.float32)
-+            if g.numel():
-+                S.index_add_(0, g, excess.detach().float())
-+                C.index_add_(0, g, torch.ones(g.numel(), device=dev, dtype=torch.float32))
-+            import torch.distributed as dist
-+            if dist.is_available() and dist.is_initialized():
-+                dist.all_reduce(S)
-+                dist.all_reduce(C)
-+            hit = C > 0
-+            if bool(hit.any()):
-+                m = torch.zeros_like(S)
-+                m[hit] = S[hit] / C[hit]
-+                ema = self.ema.float()
-+                first = hit & (self.seen == 0)
-+                again = hit & (self.seen > 0)
-+                ema[first] = m[first]
-+                ema[again] = self.ema_decay * ema[again] + (1 - self.ema_decay) * m[again]
-+                self.ema = ema
-+                self.seen[hit] = 1
-+                self.logq[hit] = self.logq[hit] + self.eta * ema[hit]
-+                self.logq = self.logq - torch.logsumexp(self.logq, 0)
-+                self.q = torch.exp(self.logq)
-+        if g.numel() == 0:
-+            return losses.new_zeros(())
-+        w = (self.lam * self.n * self.q[g]).detach().to(excess.dtype)
-+        return (w * excess).mean()
-+
-+    def weights(self):
-+        return self.q.detach().cpu().tolist()
-+
-+    def group_excess(self):
-+        """Smoothed per-group degradation; groups never sampled read as None."""
-+        e = self.ema.detach().cpu().tolist()
-+        s = self.seen.detach().cpu().tolist()
-+        return [v if k else None for v, k in zip(e, s)]
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/loss/param_anchor.py rel/boltz2_rpr/src/boltz/model/loss/param_anchor.py
++__all__ = ["OnlineGroupDRO"]
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/loss/param_anchor.py rel2/boltz2_rpr/src/boltz/model/loss/param_anchor.py
 --- upstream/src/boltz/model/loss/param_anchor.py	1970-01-01 00:00:00.000000000 +0000
-+++ rel/boltz2_rpr/src/boltz/model/loss/param_anchor.py	2026-12-17 19:12:21.000000000 +0000
-@@ -0,0 +1,30 @@
-+"""Parameter-anchoring CL baselines (L2-SP / EWC) for the affinity head.
++++ rel2/boltz2_rpr/src/boltz/model/loss/param_anchor.py	2026-12-18 17:08:34.000000000 +0000
+@@ -0,0 +1,27 @@
++"""Re-export shim: L2-SP and EWC parameter anchoring.
 +
-+L2-SP:  penalty = lambda * sum_i (theta_i - theta0_i)^2            [Li et al. 2018]
-+EWC:    penalty = lambda * sum_i F_i * (theta_i - theta0_i)^2      [Kirkpatrick 2017]
-+theta0 = pretrained affinity-head weights (snapshot at init). Only trainable
-+(affinity-head) params are anchored; the frozen trunk is untouched.
-+F (Fisher diagonal) is optional; if not provided, EWC reduces to L2-SP (F=1).
++The implementation lives in `baselines/param_anchor.py` at the root of the RPR repository,
++where all of the Table 3 objectives are kept together and can be read without the
++fork.  This module exists so that the fork keeps importing it by its own path,
++`boltz.model.loss.param_anchor`, exactly as upstream Boltz-2 would.
++
++If you vendor `boltz2_rpr/` on its own, copy `baselines/` next to it, or put the RPR
++repository root on PYTHONPATH.
 +"""
-+import torch
++import sys
++from pathlib import Path
 +
++_REPO_ROOT = Path(__file__).resolve().parents[5]
++if str(_REPO_ROOT) not in sys.path:
++    sys.path.insert(0, str(_REPO_ROOT))
 +
-+class ParamAnchor:
-+    def __init__(self, model, lam: float = 1.0, fisher: dict | None = None):
-+        self.lam = float(lam)
-+        # snapshot theta0 for trainable params only (the affinity head)
-+        self.theta0 = {n: p.detach().clone()
-+                       for n, p in model.named_parameters() if p.requires_grad}
-+        self.fisher = fisher  # dict name->tensor, or None (=> L2-SP)
++try:
++    from baselines.param_anchor import ParamAnchor  # noqa: F401
++except ModuleNotFoundError as exc:  # pragma: no cover - configuration error
++    raise ModuleNotFoundError(
++        "cannot import baselines.param_anchor: expected the RPR repository root at "
++        f"{_REPO_ROOT}, holding baselines/param_anchor.py. Put the repository root on "
++        "PYTHONPATH if you have moved boltz2_rpr/ elsewhere."
++    ) from exc
 +
-+    def penalty(self, model) -> torch.Tensor:
-+        dev = next(model.parameters()).device
-+        reg = torch.zeros((), device=dev)
-+        for n, p in model.named_parameters():
-+            if not p.requires_grad or n not in self.theta0:
-+                continue
-+            diff2 = (p - self.theta0[n].to(p.device)) ** 2
-+            if self.fisher is not None and n in self.fisher:
-+                diff2 = self.fisher[n].to(p.device) * diff2
-+            reg = reg + diff2.sum()
-+        return self.lam * reg
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/models/boltz2.py rel/boltz2_rpr/src/boltz/model/models/boltz2.py
++__all__ = ["ParamAnchor"]
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/models/boltz2.py rel2/boltz2_rpr/src/boltz/model/models/boltz2.py
 --- upstream/src/boltz/model/models/boltz2.py	2026-12-17 19:12:14.000000000 +0000
-+++ rel/boltz2_rpr/src/boltz/model/models/boltz2.py	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/src/boltz/model/models/boltz2.py	2026-12-18 17:08:34.000000000 +0000
 @@ -1,3 +1,4 @@
 +import os
  import csv
@@ -4046,9 +3811,9 @@ diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/mod
          self.log("train/grad_norm", self.gradient_norm(self), prog_bar=False)
          self.log("train/param_norm", self.parameter_norm(self), prog_bar=False)
  
-diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/modules/transformersv2.py rel/boltz2_rpr/src/boltz/model/modules/transformersv2.py
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' upstream/src/boltz/model/modules/transformersv2.py rel2/boltz2_rpr/src/boltz/model/modules/transformersv2.py
 --- upstream/src/boltz/model/modules/transformersv2.py	2026-12-17 19:12:14.000000000 +0000
-+++ rel/boltz2_rpr/src/boltz/model/modules/transformersv2.py	2026-12-17 19:12:21.000000000 +0000
++++ rel2/boltz2_rpr/src/boltz/model/modules/transformersv2.py	2026-12-18 17:08:34.000000000 +0000
 @@ -123,6 +123,7 @@
                      mask,
                      to_keys,

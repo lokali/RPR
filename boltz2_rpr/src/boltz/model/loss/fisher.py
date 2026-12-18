@@ -1,64 +1,27 @@
-"""Diagonal Fisher estimation for EWC, computed on the source proxy at theta_0.
+"""Re-export shim: diagonal Fisher estimation for EWC.
 
-EWC weights each parameter's anchor penalty by how much the source task depends on
-it, F_i * (theta_i - theta0_i)^2, where L2-SP uses F_i = 1 throughout.  Without a
-Fisher the two are the same algorithm -- which is what this codebase was running:
-ParamAnchor was constructed without one, and its own docstring notes that EWC then
-"reduces to L2-SP".
+The implementation lives in `baselines/fisher.py` at the root of the RPR repository,
+where all of the Table 3 objectives are kept together and can be read without the
+fork.  This module exists so that the fork keeps importing it by its own path,
+`boltz.model.loss.fisher`, exactly as upstream Boltz-2 would.
 
-The original Fisher is defined on the source task's own data, which is unavailable
-here.  We estimate it on the reconstructed proxy and label it as such: it captures
-which parameters the proxy's small-molecule affinities depend on, not the original
-training distribution.  For the regression head the log-likelihood is Gaussian, so
-the per-sample score is the gradient of the squared error.
+If you vendor `boltz2_rpr/` on its own, copy `baselines/` next to it, or put the RPR
+repository root on PYTHONPATH.
 """
-import torch
+import sys
+from pathlib import Path
 
+_REPO_ROOT = Path(__file__).resolve().parents[5]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-@torch.enable_grad()
-def estimate_fisher_diagonal(model, batches, loss_fn, max_batches: int = 2000,
-                             log_every: int = 200):
-    """Accumulate E[(d log p / d theta)^2] over proxy batches.
+try:
+    from baselines.fisher import estimate_fisher_diagonal, normalise_fisher  # noqa: F401
+except ModuleNotFoundError as exc:  # pragma: no cover - configuration error
+    raise ModuleNotFoundError(
+        "cannot import baselines.fisher: expected the RPR repository root at "
+        f"{_REPO_ROOT}, holding baselines/fisher.py. Put the repository root on "
+        "PYTHONPATH if you have moved boltz2_rpr/ elsewhere."
+    ) from exc
 
-    Parameters
-    ----------
-    model : the model at theta_0; only trainable parameters are covered.
-    batches : iterable of batches to score.
-    loss_fn : callable(model, batch) -> scalar loss whose gradient is the score.
-    max_batches : cap on how many batches contribute.
-    """
-    fisher = {n: torch.zeros_like(p) for n, p in model.named_parameters()
-              if p.requires_grad}
-    n_used = 0
-    for i, batch in enumerate(batches):
-        if i >= max_batches:
-            break
-        model.zero_grad(set_to_none=True)
-        loss = loss_fn(model, batch)
-        if loss is None or not torch.isfinite(loss):
-            continue
-        loss.backward()
-        for n, p in model.named_parameters():
-            if p.requires_grad and p.grad is not None:
-                fisher[n] += p.grad.detach() ** 2
-        n_used += 1
-        if log_every and n_used % log_every == 0:
-            print(f"  fisher: {n_used} batches", flush=True)
-    if n_used == 0:
-        raise RuntimeError("Fisher estimation saw no usable batch")
-    for n in fisher:
-        fisher[n] /= n_used
-    model.zero_grad(set_to_none=True)
-    return fisher, n_used
-
-
-def normalise_fisher(fisher, eps: float = 1e-12):
-    """Scale the diagonal to mean 1 so lambda keeps the meaning it has in L2-SP.
-
-    Without this the EWC penalty differs from L2-SP by an arbitrary factor equal to
-    the mean Fisher, and a lambda tuned for one would be meaningless for the other.
-    """
-    total = sum(f.sum() for f in fisher.values())
-    count = sum(f.numel() for f in fisher.values())
-    mean = (total / max(count, 1)).clamp(min=eps)
-    return {n: f / mean for n, f in fisher.items()}
+__all__ = ["estimate_fisher_diagonal", "normalise_fisher"]

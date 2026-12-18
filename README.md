@@ -7,7 +7,6 @@
 
 <p align="center">
   <a href="https://openreview.net/forum?id=21u4Zq8BPu"><img src="https://img.shields.io/badge/ICLR%202027-Accepted-8A2BE2.svg" alt="ICLR 2027"/></a>
-  <a href="https://openreview.net/forum?id=21u4Zq8BPu"><img src="https://img.shields.io/badge/OpenReview-Paper-b31b1b.svg" alt="OpenReview"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"/></a>
   <a href="https://huggingface.co/datasets/LokaLi/RPR-data"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Data-yellow.svg" alt="Hugging Face Data"/></a>
   <a href="https://huggingface.co/LokaLi/RPR-checkpoints"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Checkpoints-yellow.svg" alt="Hugging Face Checkpoints"/></a>
@@ -16,6 +15,8 @@
 Code and data pipeline for **“Adapting Molecular Foundation Models for Macrocyclic
 Peptide Affinity Prediction via Robust Proxy Rehearsal”** (ICLR 2027).
 Paper: [OpenReview](https://openreview.net/forum?id=21u4Zq8BPu).
+
+## Overview
 
 **The problem in one sentence.** A molecular foundation model such as
 [Boltz-2](https://github.com/jwohlwend/boltz) predicts small-molecule binding affinity
@@ -55,111 +56,7 @@ checkpoint-selection protocol.
 | **Processed data** — manifests, splits, family map, θ₀ loss cache, YAML records, MSAs, and the per-record predictions behind every cell of Table 3 | <https://huggingface.co/datasets/LokaLi/RPR-data> |
 | **Checkpoints** — the fine-tuned affinity head for every row of the main table | <https://huggingface.co/LokaLi/RPR-checkpoints> |
 
-## Quick start
-
-Four routes, from cheapest to most complete. Pick the one that matches what you want to
-verify.
-
-### Route 0 — check the published table (no GPU, no download of the full bundle, ~1 min)
-
-The data release ships the per-record predictions behind every cell of Table 3, so the
-table regenerates and self-checks before you commit to anything. Only `metadata/` and
-`eval/` are needed — about 300 MB of the 12 GB bundle.
-
-```bash
-conda env create -f env/environment.yml && conda activate boltz-rpr
-
-hf download LokaLi/RPR-data --repo-type dataset --local-dir /tmp/rpr \
-    --include 'metadata/*' 'eval/*'
-python scripts/data/95_assemble_data_root.py --bundle /tmp/rpr --out /tmp/rpr-root
-python scripts/eval/link_released_preds.py --release /tmp/rpr/eval --out /tmp/rpr-preds
-RPR_DATA=/tmp/rpr-root python scripts/eval/make_main_table.py \
-    --pred-dir /tmp/rpr-preds --check
-```
-
-This recomputes all thirteen metrics of all eight rows and compares them against the
-published values. It prints `ok` per row and `all regenerated rows match the published
-Table 3` at the end.
-
-### Route 1 — evaluate our checkpoints yourself (GPU, no training)
-
-Download the data and the released heads, then predict and score. Every method in the
-paper has a checkpoint, so you can reproduce any row without training it.
-
-```bash
-export RPR_DATA=/path/to/data-root          # see "Assembling the data root" below
-export BOLTZ_HOME=$HOME/.boltz              # must hold boltz2_aff.ckpt and mols/
-export RPR_EVAL=/path/to/eval
-
-hf download LokaLi/RPR-checkpoints --local-dir /path/to/ckpt
-
-# one method x one test set; ~20 min on one A100 for the 2,379-record target set
-scripts/eval/predict.sh target_test_v8 $RPR_EVAL/test/rpr_target_test_v8.json \
-    /path/to/ckpt/rpr.ckpt
-
-python scripts/eval/make_main_table.py --pred-dir $RPR_EVAL/test --check
-```
-
-| Table 3 row | checkpoint | `<method>` for training |
-|---|---|---|
-| Pretrained Boltz-2 (no FT) | — (omit the argument: `$BOLTZ_HOME/boltz2_aff.ckpt`) | — |
-| FT | `ft.ckpt` | `ft` |
-| L²-SP | `l2sp.ckpt` | `l2sp` |
-| EWC | `ewc.ckpt` | `ewc` |
-| OD | `od.ckpt` | `od` |
-| UR | `ur.ckpt` | `ur` |
-| A-GEM | `agem.ckpt` | `agem` |
-| **RPR (ours)** | `rpr.ckpt` | `rpr` |
-
-The four evaluation sets are `target_test_v8` (macrocycles), `source_test` (small-molecule
-proxy), and `pb_PpI_ba` / `pb_nc_PpI_ba` (external peptide benchmarks).
-
-> Re-predicting will not reproduce the released prediction files digit for digit: the
-> published files predate a fix that pins the featuriser's random conformer rotation.
-> Twelve of the thirteen columns come out identical; target `Fam. ρ` reads 0.252 against
-> the published 0.255. See [docs/EVALUATION.md](docs/EVALUATION.md).
-
-### Route 2 — train from our released data
-
-Skip the data construction and train any row on the processed streams we publish.
-
-```bash
-export RPR_DATA=/path/to/data-root
-export RPR_RUNS=/path/to/runs
-export RPR_EVAL=/path/to/eval
-export RPR_OUT=$RPR_RUNS/rpr_seed2027
-
-# 1. regenerate the trunk embeddings the affinity module consumes (~400 GPU-hours)
-scripts/data/60_write_embeddings.sh
-
-# 2. train (4 GPUs, 10 epochs, ~20 h on A100-80GB); swap rpr for ft/l2sp/ewc/od/ur/agem
-TRAIN_SEED=2027 scripts/train/train.sh rpr
-
-# 3. predict every checkpoint on the validation set, select one (protocol IV),
-#    score the four test sets, assemble the table
-scripts/eval/pipeline.sh                    # add LOCAL=1 to run without SLURM
-```
-
-Before spending GPU-days, smoke-test the launcher in about two minutes — see
-[docs/TRAINING.md](docs/TRAINING.md).
-
-### Route 3 — build the data from scratch, then train
-
-[docs/DATA.md](docs/DATA.md) documents every step from a raw ChEMBL dump to the
-training-ready streams of the paper's Table 2: what each step keeps, what it drops, how
-many records it removes, and which of the paper's numbers it corrects. Every step is a
-numbered script in `scripts/data/`, and each one can be checked against the released
-artifact with its own `--verify` flag.
-
-```bash
-scripts/data/01_download_databases.sh
-...                                          # steps 05-91, in numerical order
-python scripts/data/40_split_target_family_disjoint_v8.py --verify
-```
-
-Then continue from step 1 of Route 2.
-
-## How RPR works
+## RPR Methodology
 
 <p align="center">
   <img src="figures/rpr_method.png" width="900"/>
@@ -172,78 +69,6 @@ degradation over the cached reference, averaged per family, smoothed by an EMA, 
 into family weights by an exponentiated-gradient update. Only the affinity module is
 trained; the structural trunk stays frozen.
 </em></p>
-
-## Methods and baselines — all our own implementations
-
-Adapting a molecular foundation model to a new chemical modality *while retaining what it
-already does well* is, as far as we know, not yet an established line of work. There is no
-body of literature on continual or transfer learning for affinity prediction that we could
-compare against directly, and none of the baselines below ships an implementation for this
-setting. **We therefore implemented every one of them ourselves** — L²-SP, EWC, OD, UR and
-A-GEM — inside the same fork, sharing the same data streams, the same frozen trunk, the
-same optimizer and the same number of target gradient steps as our method. The only thing
-that differs between the rows of Table 3 is the objective.
-
-| Table 3 row | What it adds | Our implementation | Train it with |
-|---|---|---|---|
-| Pretrained Boltz-2 | — (no training) | — | — |
-| FT | — (plain fine-tuning) | — | `train.sh ft` |
-| L²-SP | λ Σᵢ (θᵢ − θ₀ᵢ)² | [`loss/param_anchor.py`](boltz2_rpr/src/boltz/model/loss/param_anchor.py) | `train.sh l2sp` |
-| EWC | λ Σᵢ Fᵢ (θᵢ − θ₀ᵢ)² | [`loss/param_anchor.py`](boltz2_rpr/src/boltz/model/loss/param_anchor.py), [`loss/fisher.py`](boltz2_rpr/src/boltz/model/loss/fisher.py) | `train.sh ewc` |
-| OD | λ ‖f_θ − f_θ₀‖² on source batches | [`loss/distill.py`](boltz2_rpr/src/boltz/model/loss/distill.py) | `train.sh od` |
-| UR | labelled source loss, 1:1 replay | the sampler, [`data/sample/assay.py`](boltz2_rpr/src/boltz/data/sample/assay.py) | `train.sh ur` |
-| A-GEM | gradient projection against a source memory | [`loss/agem.py`](boltz2_rpr/src/boltz/model/loss/agem.py) | `train.sh agem` |
-| **RPR (ours)** | reference-relative excess, reweighted per family | [`loss/group_dro.py`](boltz2_rpr/src/boltz/model/loss/group_dro.py) | `train.sh rpr` |
-
-### Running them
-
-One environment block, then one line per row. `train.sh` resolves the data config, the
-objective and its hyperparameters from the method name, so nothing else has to be passed.
-
-```bash
-conda activate boltz-rpr
-export RPR_DATA=/path/to/data-root        # built by 95_assemble_data_root.py
-export BOLTZ_HOME=$HOME/.boltz            # must hold boltz2_aff.ckpt and mols/
-export RPR_RUNS=/path/to/runs             # one subdirectory per run
-export RPR_EVAL=/path/to/eval             # predictions, selection, the table
-```
-
-```bash
-# Each line: 4 GPUs, 10 epochs, ~20 h on A100-80GB.  Run them one at a time, or
-# submit them all with sbatch -J <name> (train.sh is also a valid sbatch script).
-RPR_OUT=$RPR_RUNS/ft_seed2027    TRAIN_SEED=2027 scripts/train/train.sh ft
-RPR_OUT=$RPR_RUNS/l2sp_seed2027  TRAIN_SEED=2027 scripts/train/train.sh l2sp
-RPR_OUT=$RPR_RUNS/ewc_seed2027   TRAIN_SEED=2027 scripts/train/train.sh ewc
-RPR_OUT=$RPR_RUNS/od_seed2027    TRAIN_SEED=2027 scripts/train/train.sh od
-RPR_OUT=$RPR_RUNS/ur_seed2027    TRAIN_SEED=2027 scripts/train/train.sh ur
-RPR_OUT=$RPR_RUNS/agem_seed2027  TRAIN_SEED=2027 scripts/train/train.sh agem
-RPR_OUT=$RPR_RUNS/rpr_seed2027   TRAIN_SEED=2027 scripts/train/train.sh rpr
-
-# Then, once:  select a checkpoint per run (protocol IV), score the four test sets,
-# assemble Table 3.  It picks up every run under $RPR_RUNS.
-scripts/eval/pipeline.sh                  # add LOCAL=1 to run without SLURM
-python scripts/eval/make_main_table.py --pred-dir $RPR_EVAL/test --check
-```
-
-Three things that will otherwise cost you a run:
-
-- **Name each run directory `<method>_seed<seed>`.** `pipeline.sh` and
-  `make_main_table.py` parse the method out of the directory name to decide which row of
-  Table 3 a run belongs to.
-- **EWC needs a Fisher first.** It reads `$RPR_DATA/fisher_v7.pt`, which ships with the
-  data release; `train.sh ewc` refuses to start without it rather than silently running
-  L²-SP. To rebuild it yourself: `scripts/data/85_estimate_fisher.py`, one GPU, 3–4 h.
-- **Smoke-test before committing GPU-days.** Two minutes on one GPU:
-  ```bash
-  NGPU=1 SPE=20 TRAIN_SEED=2027 RPR_OUT=/tmp/smoke \
-  EXTRA_ARGS="+trainer.limit_train_batches=4 ++trainer.limit_val_batches=2" \
-    scripts/train/train.sh rpr 1
-  ```
-
-**[`baselines/`](baselines/) documents each one in full**: the exact objective, how we
-instantiated it, its hyperparameters, and the caveats that matter for reproduction — for
-instance that EWC without a Fisher is literally L²-SP, so we estimate a real diagonal
-Fisher on the proxy and normalise it to mean 1 to keep λ comparable between the two rows.
 
 ## Main results
 
@@ -290,6 +115,140 @@ the target, is among the weakest on source ρ.
 regenerates it from the released per-record predictions — see Route 0 above.
 
 
+## Quick start of RPR
+
+Four routes to the RPR row, from cheapest to most complete. Pick the one that matches
+what you want to verify. The baselines follow the same routes — see the next section.
+
+### Route 0 — check the published table (no GPU, no download of the full bundle, ~1 min)
+
+The data release ships the per-record predictions behind every cell of Table 3, so the
+table regenerates and self-checks before you commit to anything. Only `metadata/` and
+`eval/` are needed — about 300 MB of the 12 GB bundle.
+
+```bash
+conda env create -f env/environment.yml && conda activate boltz-rpr
+
+hf download LokaLi/RPR-data --repo-type dataset --local-dir /tmp/rpr \
+    --include 'metadata/*' 'eval/*'
+python scripts/data/95_assemble_data_root.py --bundle /tmp/rpr --out /tmp/rpr-root
+python scripts/eval/link_released_preds.py --release /tmp/rpr/eval --out /tmp/rpr-preds
+RPR_DATA=/tmp/rpr-root python scripts/eval/make_main_table.py \
+    --pred-dir /tmp/rpr-preds --check
+```
+
+This recomputes all thirteen metrics of all eight rows and compares them against the
+published values. It prints `ok` per row and `all regenerated rows match the published
+Table 3` at the end.
+
+### Route 1 — evaluate our RPR checkpoint (GPU, no training)
+
+Download the data and the released affinity heads, then predict and score. Every row of
+Table 3 has a checkpoint, so any of them can be reproduced without training.
+
+```bash
+export RPR_DATA=/path/to/data-root          # see "Assembling the data root" below
+export BOLTZ_HOME=$HOME/.boltz              # must hold boltz2_aff.ckpt and mols/
+export RPR_EVAL=/path/to/eval
+
+hf download LokaLi/RPR-checkpoints --local-dir /path/to/ckpt
+
+# one method x one test set; ~20 min on one A100 for the 2,379-record target set
+scripts/eval/predict.sh target_test_v8 $RPR_EVAL/test/rpr_target_test_v8.json \
+    /path/to/ckpt/rpr.ckpt
+
+python scripts/eval/make_main_table.py --pred-dir $RPR_EVAL/test --check
+```
+
+The four evaluation sets are `target_test_v8` (macrocycles), `source_test` (small-molecule
+proxy), and `pb_PpI_ba` / `pb_nc_PpI_ba` (external peptide benchmarks).
+
+> Re-predicting will not reproduce the released prediction files digit for digit: the
+> published files predate a fix that pins the featuriser's random conformer rotation.
+> Twelve of the thirteen columns come out identical; target `Fam. ρ` reads 0.252 against
+> the published 0.255. See [docs/EVALUATION.md](docs/EVALUATION.md).
+
+### Route 2 — train RPR from our released data
+
+Skip the data construction and train any row on the processed streams we publish.
+
+```bash
+export RPR_DATA=/path/to/data-root
+export RPR_RUNS=/path/to/runs
+export RPR_EVAL=/path/to/eval
+export RPR_OUT=$RPR_RUNS/rpr_seed2027
+
+# 1. regenerate the trunk embeddings the affinity module consumes (~400 GPU-hours)
+scripts/data/60_write_embeddings.sh
+
+# 2. train (4 GPUs, 10 epochs, ~20 h on A100-80GB); swap rpr for ft/l2sp/ewc/od/ur/agem
+TRAIN_SEED=2027 scripts/train/train.sh rpr
+
+# 3. predict every checkpoint on the validation set, select one (protocol IV),
+#    score the four test sets, assemble the table
+scripts/eval/pipeline.sh                    # add LOCAL=1 to run without SLURM
+```
+
+Before spending GPU-days, smoke-test the launcher in about two minutes — see
+[docs/TRAINING.md](docs/TRAINING.md).
+
+### Route 3 — build the data from scratch, then train
+
+[docs/DATA.md](docs/DATA.md) documents every step from a raw ChEMBL dump to the
+training-ready streams of the paper's Table 2: what each step keeps, what it drops, how
+many records it removes, and which of the paper's numbers it corrects. Every step is a
+numbered script in `scripts/data/`, and each one can be checked against the released
+artifact with its own `--verify` flag.
+
+```bash
+scripts/data/01_download_databases.sh
+...                                          # steps 05-91, in numerical order
+python scripts/data/40_split_target_family_disjoint_v8.py --verify
+```
+
+Then continue from step 1 of Route 2.
+
+## Quick start of other baselines
+
+Adapting a molecular foundation model to a new chemical modality *while retaining what it
+already does well* is, as far as we know, not yet an established line of work. There is no
+body of literature on continual or transfer learning for affinity prediction that we could
+compare against directly, and none of the baselines below ships an implementation for this
+setting. **We therefore implemented every one of them ourselves** — L²-SP, EWC, OD, UR and
+A-GEM — inside the same fork, sharing the same data streams, the same frozen trunk, the
+same optimizer and the same number of target gradient steps as our method. The only thing
+that differs between the rows of Table 3 is the objective.
+
+Each baseline follows the same two routes as RPR above — **(A)** predict with our released
+checkpoint, or **(B)** train it yourself:
+
+| Table 3 row | What it adds | Our implementation | (A) checkpoint | (B) train with |
+|---|---|---|---|---|
+| Pretrained Boltz-2 | — (no training) | — | *(none — it is `$BOLTZ_HOME/boltz2_aff.ckpt`)* | — |
+| FT | — (plain fine-tuning) | — | `ft.ckpt` | `train.sh ft` |
+| L²-SP | λ Σᵢ (θᵢ − θ₀ᵢ)² | [`param_anchor.py`](baselines/param_anchor.py) | `l2sp.ckpt` | `train.sh l2sp` |
+| EWC | λ Σᵢ Fᵢ (θᵢ − θ₀ᵢ)² | [`param_anchor.py`](baselines/param_anchor.py), [`fisher.py`](baselines/fisher.py) | `ewc.ckpt` | `train.sh ewc` |
+| OD | λ ‖f_θ − f_θ₀‖² on source batches | [`distill.py`](baselines/distill.py) | `od.ckpt` | `train.sh od` |
+| UR | labelled source loss, 1:1 replay | the sampler, [`data/sample/assay.py`](boltz2_rpr/src/boltz/data/sample/assay.py) | `ur.ckpt` | `train.sh ur` |
+| A-GEM | gradient projection against a source memory | [`agem.py`](baselines/agem.py) | `agem.ckpt` | `train.sh agem` |
+| **RPR (ours)** | reference-relative excess, reweighted per family | [`group_dro.py`](baselines/group_dro.py) | `rpr.ckpt` | `train.sh rpr` |
+
+```bash
+# (A) evaluate a baseline from its released head — one GPU, no training
+hf download LokaLi/RPR-checkpoints --local-dir /path/to/ckpt
+scripts/eval/predict.sh target_test_v8 $RPR_EVAL/test/ewc_target_test_v8.json \
+    /path/to/ckpt/ewc.ckpt
+
+# (B) train it instead — 4 GPUs, 10 epochs, ~20 h on A100-80GB
+RPR_OUT=$RPR_RUNS/ewc_seed2027 TRAIN_SEED=2027 scripts/train/train.sh ewc
+```
+
+**[`baselines/`](baselines/) has both commands written out for every row**, together with
+what each algorithm does, how we instantiated it, its hyperparameters, the hydra overrides
+`train.sh <method>` expands to, and the caveats that matter for reproduction — such as EWC
+without a Fisher being literally L²-SP, which is why we estimate a real diagonal Fisher on
+the proxy and normalise it to mean 1 so that λ stays comparable between the two rows.
+
 ## Citation
 
 ```bibtex
@@ -309,19 +268,21 @@ regenerates it from the released per-record predictions — see Route 0 above.
 <summary><b>Repository layout</b></summary>
 
 ```
-boltz2_rpr/          Boltz-2 fork with the method and the baselines (MIT, see NOTICE)
-  src/boltz/model/loss/group_dro.py      RPR objective + adaptive family weights
-  src/boltz/model/loss/param_anchor.py   L2-SP and EWC penalties
-  src/boltz/model/loss/fisher.py         diagonal Fisher for EWC
-  src/boltz/model/loss/distill.py        output distillation (OD)
-  src/boltz/model/loss/agem.py           A-GEM gradient projection
+baselines/           every objective in Table 3, one module each -- all ours
+  group_dro.py         RPR: reference-relative excess + adaptive family weights
+  param_anchor.py      L2-SP and EWC penalties
+  fisher.py            diagonal Fisher for EWC
+  distill.py           output distillation (OD)
+  agem.py              A-GEM gradient projection
+  README.md            what each one is, and how to run it both ways
+boltz2_rpr/          Boltz-2 fork the above plug into (MIT, see NOTICE)
+  src/boltz/model/models/boltz2.py       where every objective enters training_step
   src/boltz/data/sample/assay.py         assay-block sampler both streams are drawn with
-  src/boltz/model/models/boltz2.py       where all of the above enter training_step
+  src/boltz/model/loss/*.py              re-export shims onto baselines/
   scripts/train/config_aff/              Hydra configs: one data group per arm
 scripts/data/        the data pipeline, numbered in execution order
 scripts/train/       one launcher for every arm of the main table
 scripts/eval/        prediction, checkpoint selection (protocol IV), table assembly
-baselines/           what every baseline is, and where each one is implemented
 figures/             the overview figures above
 docs/                DATA.md, TRAINING.md, EVALUATION.md, NOTES.md
 patches/             our diff against the upstream fork, for review

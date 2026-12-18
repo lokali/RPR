@@ -23,16 +23,19 @@ frozen throughout.
 |---|---|---|---|---|
 | Pretrained Boltz-2 | — (no training at all) | — | — | — |
 | FT | — (plain fine-tuning on macrocycles) | — | `target_v8on` | `train.sh ft` |
-| L²-SP | λ Σᵢ (θᵢ − θ₀ᵢ)² | [`param_anchor.py`](../boltz2_rpr/src/boltz/model/loss/param_anchor.py) | `target_v8on` | `train.sh l2sp` |
-| EWC | λ Σᵢ Fᵢ (θᵢ − θ₀ᵢ)² | [`param_anchor.py`](../boltz2_rpr/src/boltz/model/loss/param_anchor.py) + [`fisher.py`](../boltz2_rpr/src/boltz/model/loss/fisher.py) | `target_v8on` | `train.sh ewc` |
-| OD | λ ‖f_θ(x) − f_θ₀(x)‖² on source batches | [`distill.py`](../boltz2_rpr/src/boltz/model/loss/distill.py) | `replay_v8on` | `train.sh od` |
+| L²-SP | λ Σᵢ (θᵢ − θ₀ᵢ)² | [`param_anchor.py`](param_anchor.py) | `target_v8on` | `train.sh l2sp` |
+| EWC | λ Σᵢ Fᵢ (θᵢ − θ₀ᵢ)² | [`param_anchor.py`](param_anchor.py) + [`fisher.py`](fisher.py) | `target_v8on` | `train.sh ewc` |
+| OD | λ ‖f_θ(x) − f_θ₀(x)‖² on source batches | [`distill.py`](distill.py) | `replay_v8on` | `train.sh od` |
 | UR | the labelled source loss, source:target = 1:1 | the sampler itself (no extra term) | `replay_v8on` | `train.sh ur` |
-| A-GEM | gradient projection against a source memory | [`agem.py`](../boltz2_rpr/src/boltz/model/loss/agem.py) | `replay_v8on` | `train.sh agem` |
-| **RPR (ours)** | reference-relative excess, reweighted per family | [`group_dro.py`](../boltz2_rpr/src/boltz/model/loss/group_dro.py) | `replay_dro_v8on` | `train.sh rpr` |
+| A-GEM | gradient projection against a source memory | [`agem.py`](agem.py) | `replay_v8on` | `train.sh agem` |
+| **RPR (ours)** | reference-relative excess, reweighted per family | [`group_dro.py`](group_dro.py) | `replay_dro_v8on` | `train.sh rpr` |
 
-All of them enter training through one place,
+Every module in this directory is plain PyTorch with no Boltz-specific imports, so the
+algorithms can be read — and reused — on their own. The fork picks them up through
+re-export shims at `boltz2_rpr/src/boltz/model/loss/<name>.py`, so `boltz` keeps importing
+them by its own module path; all of them then enter training in one place,
 [`boltz2.py`](../boltz2_rpr/src/boltz/model/models/boltz2.py) — anchors at line 1312,
-distillation at 943, A-GEM at 1136, RPR at 141 — so the arms can be read side by side.
+distillation at 943, A-GEM at 1136, RPR at 141 — where the arms can be read side by side.
 The data configs are in
 [`config_aff/data/`](../boltz2_rpr/scripts/train/config_aff/data/), and the exact hydra
 overrides each row uses are the `case` block of
@@ -104,9 +107,10 @@ Described in [the main README](../README.md#how-rpr-works) and in
 [`docs/TRAINING.md`](../docs/TRAINING.md), with a line-by-line map from the paper's
 Eqs. 6–11 to `group_dro.py`.
 
-## Reproducing a baseline row
+## Running them — two ways for every method
 
-### 1. Environment
+Every row of Table 3 can be reproduced either from our released checkpoint, which needs
+one GPU and no training, or from scratch. Both need the same environment:
 
 ```bash
 conda activate boltz-rpr
@@ -114,34 +118,101 @@ export RPR_DATA=/path/to/data-root        # built by scripts/data/95_assemble_da
 export BOLTZ_HOME=$HOME/.boltz            # must hold boltz2_aff.ckpt and mols/
 export RPR_RUNS=/path/to/runs             # one subdirectory per run
 export RPR_EVAL=/path/to/eval             # predictions, selection, the table
+hf download LokaLi/RPR-checkpoints --local-dir /path/to/ckpt     # route A only
 ```
 
-### 2. Train — one line per row of Table 3
+Below, **(A)** is "use our checkpoint" and **(B)** is "train it yourself" (4 GPUs,
+10 epochs, ~20 h on A100-80GB each). `target_test_v8` can be swapped for `source_test`,
+`pb_PpI_ba` or `pb_nc_PpI_ba`.
 
-`train.sh` resolves the data config, the extra loss term and its hyperparameters from the
-method name alone; nothing else has to be passed. Each line is 4 GPUs × 10 epochs, about
-20 h on A100-80GB.
+### Pretrained Boltz-2 (no fine-tuning)
 
 ```bash
-RPR_OUT=$RPR_RUNS/ft_seed2027    TRAIN_SEED=2027 scripts/train/train.sh ft
-RPR_OUT=$RPR_RUNS/l2sp_seed2027  TRAIN_SEED=2027 scripts/train/train.sh l2sp
-RPR_OUT=$RPR_RUNS/ewc_seed2027   TRAIN_SEED=2027 scripts/train/train.sh ewc
-RPR_OUT=$RPR_RUNS/od_seed2027    TRAIN_SEED=2027 scripts/train/train.sh od
-RPR_OUT=$RPR_RUNS/ur_seed2027    TRAIN_SEED=2027 scripts/train/train.sh ur
-RPR_OUT=$RPR_RUNS/agem_seed2027  TRAIN_SEED=2027 scripts/train/train.sh agem
-RPR_OUT=$RPR_RUNS/rpr_seed2027   TRAIN_SEED=2027 scripts/train/train.sh rpr
+# (A) only -- this row is the released model, so there is nothing to train.
+scripts/eval/predict.sh target_test_v8 $RPR_EVAL/test/theta0_target_test_v8.json
 ```
 
-`train.sh` carries its own `#SBATCH` header, so on a cluster each line can be submitted
-instead of run:
+### FT
 
 ```bash
-RPR_OUT=$RPR_RUNS/ewc_seed2027 TRAIN_SEED=2027 \
-  sbatch -J ewc --export=ALL scripts/train/train.sh ewc
+# (A)
+scripts/eval/predict.sh target_test_v8 $RPR_EVAL/test/ft_target_test_v8.json /path/to/ckpt/ft.ckpt
+# (B)
+RPR_OUT=$RPR_RUNS/ft_seed2027 TRAIN_SEED=2027 scripts/train/train.sh ft
 ```
 
-What each line expands to, if you want to run hydra yourself — this is the `case` block of
-[`train.sh`](../scripts/train/train.sh):
+### L²-SP
+
+```bash
+# (A)
+scripts/eval/predict.sh target_test_v8 $RPR_EVAL/test/l2sp_target_test_v8.json /path/to/ckpt/l2sp.ckpt
+# (B)
+RPR_OUT=$RPR_RUNS/l2sp_seed2027 TRAIN_SEED=2027 scripts/train/train.sh l2sp
+```
+
+### EWC
+
+```bash
+# (A)
+scripts/eval/predict.sh target_test_v8 $RPR_EVAL/test/ewc_target_test_v8.json /path/to/ckpt/ewc.ckpt
+# (B) needs $RPR_DATA/fisher_v7.pt first -- it ships with the data release, and
+#     train.sh refuses to start without it rather than silently running L2-SP.
+RPR_OUT=$RPR_RUNS/ewc_seed2027 TRAIN_SEED=2027 scripts/train/train.sh ewc
+```
+
+### OD
+
+```bash
+# (A)
+scripts/eval/predict.sh target_test_v8 $RPR_EVAL/test/od_target_test_v8.json /path/to/ckpt/od.ckpt
+# (B)
+RPR_OUT=$RPR_RUNS/od_seed2027 TRAIN_SEED=2027 scripts/train/train.sh od
+```
+
+### UR
+
+```bash
+# (A)
+scripts/eval/predict.sh target_test_v8 $RPR_EVAL/test/ur_target_test_v8.json /path/to/ckpt/ur.ckpt
+# (B)
+RPR_OUT=$RPR_RUNS/ur_seed2027 TRAIN_SEED=2027 scripts/train/train.sh ur
+```
+
+### A-GEM
+
+```bash
+# (A)
+scripts/eval/predict.sh target_test_v8 $RPR_EVAL/test/agem_target_test_v8.json /path/to/ckpt/agem.ckpt
+# (B)
+RPR_OUT=$RPR_RUNS/agem_seed2027 TRAIN_SEED=2027 scripts/train/train.sh agem
+```
+
+### RPR (ours)
+
+```bash
+# (A)
+scripts/eval/predict.sh target_test_v8 $RPR_EVAL/test/rpr_target_test_v8.json /path/to/ckpt/rpr.ckpt
+# (B)
+RPR_OUT=$RPR_RUNS/rpr_seed2027 TRAIN_SEED=2027 scripts/train/train.sh rpr
+```
+
+### Assembling Table 3
+
+After route (A) for all eight rows, or after route (B) plus checkpoint selection:
+
+```bash
+# route (B) only: select one checkpoint per run by protocol IV, then score the
+# four test sets.  Picks up every run under $RPR_RUNS by itself.
+scripts/eval/pipeline.sh                  # add LOCAL=1 to run without SLURM
+
+python scripts/eval/make_main_table.py --pred-dir $RPR_EVAL/test --check
+```
+
+## What `train.sh <method>` expands to
+
+If you would rather drive hydra yourself — this is the `case` block of
+[`train.sh`](../scripts/train/train.sh). All override keys are under
+`model.training_args.`.
 
 | `<method>` | data config | overrides it adds |
 |---|---|---|
@@ -153,28 +224,21 @@ What each line expands to, if you want to run hydra yourself — this is the `ca
 | `agem` | `replay_v8on` | `agem=true agem_mem=32` |
 | `rpr` | `replay_dro_v8on` | `group_dro=true dro_lambda=1.0 dro_eps=0.0 dro_ema_decay=0.9 dro_n_source_groups=248 dro_eta=0.4` |
 
-(All override keys are under `model.training_args.`.)
-
-### 3. Select a checkpoint and score
+`train.sh` carries its own `#SBATCH` header, so each (B) line can be submitted instead of
+run:
 
 ```bash
-scripts/eval/pipeline.sh                  # add LOCAL=1 to run without SLURM
-python scripts/eval/make_main_table.py --pred-dir $RPR_EVAL/test --check
+RPR_OUT=$RPR_RUNS/ewc_seed2027 TRAIN_SEED=2027 \
+  sbatch -J ewc --export=ALL scripts/train/train.sh ewc
 ```
 
-`pipeline.sh` predicts **every retained checkpoint** of every run on the clean target
-validation set, picks one per run by protocol IV (max median within-family Spearman),
-then scores the four test sets and assembles Table 3. It picks up every run under
-`$RPR_RUNS` on its own.
-
-### Three things that will otherwise cost you a run
+## Three things that will otherwise cost you a run
 
 - **Name each run directory `<method>_seed<seed>`.** `pipeline.sh` and
   `make_main_table.py` parse the method out of the directory name to decide which row a
   run belongs to. `ewc_seed2027` works; `my_ewc_run` will not be matched to a row.
-- **EWC needs the Fisher first.** It reads `$RPR_DATA/fisher_v7.pt`, which ships with the
-  data release. `train.sh ewc` refuses to start without it rather than silently running
-  L²-SP. To rebuild it: `scripts/data/85_estimate_fisher.py`, one GPU, 3–4 h.
+- **EWC needs the Fisher first**, as above. To rebuild it rather than download it:
+  `scripts/data/85_estimate_fisher.py`, one GPU, 3–4 h.
 - **Smoke-test before committing GPU-days.** Two minutes on one GPU, for any method:
   ```bash
   NGPU=1 SPE=20 TRAIN_SEED=2027 RPR_OUT=/tmp/smoke \
@@ -184,19 +248,7 @@ then scores the four test sets and assembles Table 3. It picks up every run unde
   Four steps change nothing, but it exercises the configs, the data root, the embeddings
   cache and the objective.
 
-### Skipping the training
-
-Every row has a released head on <https://huggingface.co/LokaLi/RPR-checkpoints>
-(`ft.ckpt`, `l2sp.ckpt`, `ewc.ckpt`, `od.ckpt`, `ur.ckpt`, `agem.ckpt`, `rpr.ckpt`), so a
-row can be evaluated without training it:
-
-```bash
-hf download LokaLi/RPR-checkpoints --local-dir /path/to/ckpt
-scripts/eval/predict.sh target_test_v8 $RPR_EVAL/test/ewc_target_test_v8.json \
-    /path/to/ckpt/ewc.ckpt
-```
-
-### A note on matched budget
+## A note on matched budget
 
 The replay rows (OD, UR, A-GEM, RPR) draw twice as many batches per epoch as the
 target-only rows (FT, L²-SP, EWC), half of them source, so that **every row takes the same
