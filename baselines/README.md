@@ -64,7 +64,7 @@ scripts/eval/pipeline.sh                  # add LOCAL=1 to run without SLURM
 python scripts/eval/make_main_table.py --pred-dir $RPR_EVAL/test --check
 ```
 
-### Three things that will otherwise cost you a run
+### 3.1 Three things that will otherwise cost you a run
 
 - **Name each run directory `<method>_seed<seed>`.** `pipeline.sh` and
   `make_main_table.py` read the method out of the directory name to decide which row a run
@@ -79,7 +79,7 @@ python scripts/eval/make_main_table.py --pred-dir $RPR_EVAL/test --check
     scripts/train/train.sh agem 1
   ```
 
-## The algorithms
+## 4. The algorithms
 
 Every method trains only the two affinity heads (8.74 M parameters); the structural trunk
 and the confidence module (521 M) stay frozen. Implementation details and the reasoning
@@ -118,8 +118,12 @@ protein family, with degrading families adaptively up-weighted. λ = 1, ε = 0, 
 η = 0.4, G = 248. Eqs. 6–11 of the paper map line by line onto `group_dro.py`; see
 [`docs/TRAINING.md`](../docs/TRAINING.md).
 
+---
+
+## Appendix
+
 <details>
-<summary>What each method expands to on the hydra command line</summary>
+<summary>A1. What each method expands to on the hydra command line</summary>
 
 The `case` block of [`train.sh`](../scripts/train/train.sh). All keys are under
 `model.training_args.`
@@ -142,7 +146,7 @@ this and defaults to the setting the paper used.
 </details>
 
 <details>
-<summary>Why these are our own implementations</summary>
+<summary>A2. Why these are our own implementations</summary>
 
 Adapting a molecular foundation model to a new chemical modality *while retaining what it
 already does well* is not yet an established line of work: there is no body of literature
