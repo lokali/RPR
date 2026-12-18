@@ -6,7 +6,8 @@
 </p>
 
 <p align="center">
-  <a href="https://openreview.net/"><img src="https://img.shields.io/badge/ICLR%202027-Accepted-8A2BE2.svg" alt="ICLR 2027"/></a>
+  <a href="https://openreview.net/forum?id=21u4Zq8BPu"><img src="https://img.shields.io/badge/ICLR%202027-Accepted-8A2BE2.svg" alt="ICLR 2027"/></a>
+  <a href="https://openreview.net/forum?id=21u4Zq8BPu"><img src="https://img.shields.io/badge/OpenReview-Paper-b31b1b.svg" alt="OpenReview"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"/></a>
   <a href="https://huggingface.co/datasets/LokaLi/RPR-data"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Data-yellow.svg" alt="Hugging Face Data"/></a>
   <a href="https://huggingface.co/LokaLi/RPR-checkpoints"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Checkpoints-yellow.svg" alt="Hugging Face Checkpoints"/></a>
@@ -14,6 +15,7 @@
 
 Code and data pipeline for **“Adapting Molecular Foundation Models for Macrocyclic
 Peptide Affinity Prediction via Robust Proxy Rehearsal”** (ICLR 2027).
+Paper: [OpenReview](https://openreview.net/forum?id=21u4Zq8BPu).
 
 **The problem in one sentence.** A molecular foundation model such as
 [Boltz-2](https://github.com/jwohlwend/boltz) predicts small-molecule binding affinity
@@ -251,7 +253,8 @@ regenerates it from the released per-record predictions — see Route 0 above.
                Affinity Prediction via Robust Proxy Rehearsal},
   author    = {Li, Loka and Zhang, Kun},
   booktitle = {International Conference on Learning Representations (ICLR)},
-  year      = {2027}
+  year      = {2027},
+  url       = {https://openreview.net/forum?id=21u4Zq8BPu}
 }
 ```
 
