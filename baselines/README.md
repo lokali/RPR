@@ -106,20 +106,99 @@ Eqs. 6–11 to `group_dro.py`.
 
 ## Reproducing a baseline row
 
-```bash
-export RPR_DATA=/path/to/data-root BOLTZ_HOME=$HOME/.boltz
-export RPR_RUNS=/path/to/runs RPR_EVAL=/path/to/eval
-export RPR_OUT=$RPR_RUNS/ewc_seed2027
+### 1. Environment
 
-TRAIN_SEED=2027 scripts/train/train.sh ewc      # 4 GPUs, 10 epochs, ~20 h on A100-80GB
-scripts/eval/pipeline.sh                        # select a checkpoint, score, tabulate
+```bash
+conda activate boltz-rpr
+export RPR_DATA=/path/to/data-root        # built by scripts/data/95_assemble_data_root.py
+export BOLTZ_HOME=$HOME/.boltz            # must hold boltz2_aff.ckpt and mols/
+export RPR_RUNS=/path/to/runs             # one subdirectory per run
+export RPR_EVAL=/path/to/eval             # predictions, selection, the table
 ```
 
-Or skip the training and predict with the released head for that row —
-`ewc.ckpt` on <https://huggingface.co/LokaLi/RPR-checkpoints>. See
-[Route 1 in the main README](../README.md#route-1--evaluate-our-checkpoints-yourself-gpu-no-training).
+### 2. Train — one line per row of Table 3
 
-Matched-budget note: the replay rows (OD, UR, A-GEM, RPR) draw twice as many batches per
-epoch as the target-only rows (FT, L²-SP, EWC), half of them source, so that **every row
-takes the same number of target gradient steps**. That is what `EQTGT` controls in
-`train.sh`; it defaults to the setting the paper used.
+`train.sh` resolves the data config, the extra loss term and its hyperparameters from the
+method name alone; nothing else has to be passed. Each line is 4 GPUs × 10 epochs, about
+20 h on A100-80GB.
+
+```bash
+RPR_OUT=$RPR_RUNS/ft_seed2027    TRAIN_SEED=2027 scripts/train/train.sh ft
+RPR_OUT=$RPR_RUNS/l2sp_seed2027  TRAIN_SEED=2027 scripts/train/train.sh l2sp
+RPR_OUT=$RPR_RUNS/ewc_seed2027   TRAIN_SEED=2027 scripts/train/train.sh ewc
+RPR_OUT=$RPR_RUNS/od_seed2027    TRAIN_SEED=2027 scripts/train/train.sh od
+RPR_OUT=$RPR_RUNS/ur_seed2027    TRAIN_SEED=2027 scripts/train/train.sh ur
+RPR_OUT=$RPR_RUNS/agem_seed2027  TRAIN_SEED=2027 scripts/train/train.sh agem
+RPR_OUT=$RPR_RUNS/rpr_seed2027   TRAIN_SEED=2027 scripts/train/train.sh rpr
+```
+
+`train.sh` carries its own `#SBATCH` header, so on a cluster each line can be submitted
+instead of run:
+
+```bash
+RPR_OUT=$RPR_RUNS/ewc_seed2027 TRAIN_SEED=2027 \
+  sbatch -J ewc --export=ALL scripts/train/train.sh ewc
+```
+
+What each line expands to, if you want to run hydra yourself — this is the `case` block of
+[`train.sh`](../scripts/train/train.sh):
+
+| `<method>` | data config | overrides it adds |
+|---|---|---|
+| `ft` | `target_v8on` | *(none)* |
+| `l2sp` | `target_v8on` | `anchor_reg=l2sp anchor_lambda=1.0` |
+| `ewc` | `target_v8on` | `anchor_reg=ewc anchor_lambda=2.0 fisher_path=$RPR_DATA/fisher_v7.pt` |
+| `od` | `replay_v8on` | `distill=true distill_lambda=1.0` |
+| `ur` | `replay_v8on` | *(none — replay is the data config)* |
+| `agem` | `replay_v8on` | `agem=true agem_mem=32` |
+| `rpr` | `replay_dro_v8on` | `group_dro=true dro_lambda=1.0 dro_eps=0.0 dro_ema_decay=0.9 dro_n_source_groups=248 dro_eta=0.4` |
+
+(All override keys are under `model.training_args.`.)
+
+### 3. Select a checkpoint and score
+
+```bash
+scripts/eval/pipeline.sh                  # add LOCAL=1 to run without SLURM
+python scripts/eval/make_main_table.py --pred-dir $RPR_EVAL/test --check
+```
+
+`pipeline.sh` predicts **every retained checkpoint** of every run on the clean target
+validation set, picks one per run by protocol IV (max median within-family Spearman),
+then scores the four test sets and assembles Table 3. It picks up every run under
+`$RPR_RUNS` on its own.
+
+### Three things that will otherwise cost you a run
+
+- **Name each run directory `<method>_seed<seed>`.** `pipeline.sh` and
+  `make_main_table.py` parse the method out of the directory name to decide which row a
+  run belongs to. `ewc_seed2027` works; `my_ewc_run` will not be matched to a row.
+- **EWC needs the Fisher first.** It reads `$RPR_DATA/fisher_v7.pt`, which ships with the
+  data release. `train.sh ewc` refuses to start without it rather than silently running
+  L²-SP. To rebuild it: `scripts/data/85_estimate_fisher.py`, one GPU, 3–4 h.
+- **Smoke-test before committing GPU-days.** Two minutes on one GPU, for any method:
+  ```bash
+  NGPU=1 SPE=20 TRAIN_SEED=2027 RPR_OUT=/tmp/smoke \
+  EXTRA_ARGS="+trainer.limit_train_batches=4 ++trainer.limit_val_batches=2" \
+    scripts/train/train.sh agem 1
+  ```
+  Four steps change nothing, but it exercises the configs, the data root, the embeddings
+  cache and the objective.
+
+### Skipping the training
+
+Every row has a released head on <https://huggingface.co/LokaLi/RPR-checkpoints>
+(`ft.ckpt`, `l2sp.ckpt`, `ewc.ckpt`, `od.ckpt`, `ur.ckpt`, `agem.ckpt`, `rpr.ckpt`), so a
+row can be evaluated without training it:
+
+```bash
+hf download LokaLi/RPR-checkpoints --local-dir /path/to/ckpt
+scripts/eval/predict.sh target_test_v8 $RPR_EVAL/test/ewc_target_test_v8.json \
+    /path/to/ckpt/ewc.ckpt
+```
+
+### A note on matched budget
+
+The replay rows (OD, UR, A-GEM, RPR) draw twice as many batches per epoch as the
+target-only rows (FT, L²-SP, EWC), half of them source, so that **every row takes the same
+number of target gradient steps** — 7,758 target examples per epoch for all seven. That is
+what `EQTGT` controls in `train.sh`; it defaults to the setting the paper used.

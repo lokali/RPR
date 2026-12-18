@@ -122,7 +122,8 @@ esac
 
 if [ "$METHOD" = ewc ] && [ ! -f "$FISHER" ]; then
   echo "FATAL: $FISHER missing. EWC without a Fisher matrix is L2-SP."
-  echo "       Build it with scripts/train/estimate_fisher.sh, or download it with the data release."
+  echo "       It ships with the data release as \$RPR_DATA/fisher_v7.pt; to rebuild it,"
+  echo "       run scripts/data/85_estimate_fisher.py (one GPU, 3-4 h)."
   exit 1
 fi
 

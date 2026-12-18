@@ -195,10 +195,55 @@ that differs between the rows of Table 3 is the objective.
 | A-GEM | gradient projection against a source memory | [`loss/agem.py`](boltz2_rpr/src/boltz/model/loss/agem.py) | `train.sh agem` |
 | **RPR (ours)** | reference-relative excess, reweighted per family | [`loss/group_dro.py`](boltz2_rpr/src/boltz/model/loss/group_dro.py) | `train.sh rpr` |
 
-**[`baselines/`](baselines/) documents each one**: the exact objective, how we instantiated
-it, its hyperparameters, and the honest caveats — for instance that EWC without a Fisher is
-literally L²-SP, so we estimate a real diagonal Fisher on the proxy and normalise it to
-mean 1 to keep λ comparable between the two rows.
+### Running them
+
+One environment block, then one line per row. `train.sh` resolves the data config, the
+objective and its hyperparameters from the method name, so nothing else has to be passed.
+
+```bash
+conda activate boltz-rpr
+export RPR_DATA=/path/to/data-root        # built by 95_assemble_data_root.py
+export BOLTZ_HOME=$HOME/.boltz            # must hold boltz2_aff.ckpt and mols/
+export RPR_RUNS=/path/to/runs             # one subdirectory per run
+export RPR_EVAL=/path/to/eval             # predictions, selection, the table
+```
+
+```bash
+# Each line: 4 GPUs, 10 epochs, ~20 h on A100-80GB.  Run them one at a time, or
+# submit them all with sbatch -J <name> (train.sh is also a valid sbatch script).
+RPR_OUT=$RPR_RUNS/ft_seed2027    TRAIN_SEED=2027 scripts/train/train.sh ft
+RPR_OUT=$RPR_RUNS/l2sp_seed2027  TRAIN_SEED=2027 scripts/train/train.sh l2sp
+RPR_OUT=$RPR_RUNS/ewc_seed2027   TRAIN_SEED=2027 scripts/train/train.sh ewc
+RPR_OUT=$RPR_RUNS/od_seed2027    TRAIN_SEED=2027 scripts/train/train.sh od
+RPR_OUT=$RPR_RUNS/ur_seed2027    TRAIN_SEED=2027 scripts/train/train.sh ur
+RPR_OUT=$RPR_RUNS/agem_seed2027  TRAIN_SEED=2027 scripts/train/train.sh agem
+RPR_OUT=$RPR_RUNS/rpr_seed2027   TRAIN_SEED=2027 scripts/train/train.sh rpr
+
+# Then, once:  select a checkpoint per run (protocol IV), score the four test sets,
+# assemble Table 3.  It picks up every run under $RPR_RUNS.
+scripts/eval/pipeline.sh                  # add LOCAL=1 to run without SLURM
+python scripts/eval/make_main_table.py --pred-dir $RPR_EVAL/test --check
+```
+
+Three things that will otherwise cost you a run:
+
+- **Name each run directory `<method>_seed<seed>`.** `pipeline.sh` and
+  `make_main_table.py` parse the method out of the directory name to decide which row of
+  Table 3 a run belongs to.
+- **EWC needs a Fisher first.** It reads `$RPR_DATA/fisher_v7.pt`, which ships with the
+  data release; `train.sh ewc` refuses to start without it rather than silently running
+  L²-SP. To rebuild it yourself: `scripts/data/85_estimate_fisher.py`, one GPU, 3–4 h.
+- **Smoke-test before committing GPU-days.** Two minutes on one GPU:
+  ```bash
+  NGPU=1 SPE=20 TRAIN_SEED=2027 RPR_OUT=/tmp/smoke \
+  EXTRA_ARGS="+trainer.limit_train_batches=4 ++trainer.limit_val_batches=2" \
+    scripts/train/train.sh rpr 1
+  ```
+
+**[`baselines/`](baselines/) documents each one in full**: the exact objective, how we
+instantiated it, its hyperparameters, and the caveats that matter for reproduction — for
+instance that EWC without a Fisher is literally L²-SP, so we estimate a real diagonal
+Fisher on the proxy and normalise it to mean 1 to keep λ comparable between the two rows.
 
 ## Main results
 
