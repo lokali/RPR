@@ -224,8 +224,8 @@ scripts/data/80_cache_theta0_losses.sh   # theta0_loss_source_v7.json: the point
                                          # model. REQUIRED by RPR -- without it the
                                          # objective silently falls back to absolute
                                          # group DRO, which is the ablation row, not RPR.
-scripts/data/85_estimate_fisher.py       # fisher_v7.pt: diagonal Fisher at theta_0 from
-                                         # 3,000 source batches, rescaled to mean one.
+scripts/data/85_estimate_fisher.py       # fisher_v7.pt: diagonal Fisher at theta_0 over
+                                         # source batches, rescaled to mean one.
                                          # REQUIRED by EWC -- without it EWC is L2-SP.
 ```
 

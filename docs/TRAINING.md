@@ -54,7 +54,7 @@ TRAIN_SEED=2027 scripts/train/train.sh <method> [max_epochs]
 | Pretrained Boltz-2 | — | — | — | no training; evaluate `$BOLTZ_HOME/boltz2_aff.ckpt` directly |
 | FT | `ft` | `target_v8on` | — | — |
 | L²-SP | `l2sp` | `target_v8on` | λ Σᵢ(θᵢ−θ₀ᵢ)² | λ = 1 |
-| EWC | `ewc` | `target_v8on` | λ Σᵢ Fᵢ(θᵢ−θ₀ᵢ)² | λ = 2; Fisher from 3,000 source batches |
+| EWC | `ewc` | `target_v8on` | λ Σᵢ Fᵢ(θᵢ−θ₀ᵢ)² | λ = 2; diagonal Fisher over source batches, normalised to mean 1 |
 | OD | `od` | `replay_v8on` | λ‖f_θ − f_θ₀‖² on source batches | λ = 1; source:target = 1:1 |
 | UR | `ur` | `replay_v8on` | labelled loss on source batches | source:target = 1:1 |
 | AGEM | `agem` | `replay_v8on` | A-GEM gradient projection | memory of 32 source batches |
