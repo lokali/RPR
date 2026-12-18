@@ -14,7 +14,6 @@
 
 Code and data pipeline for **“Adapting Molecular Foundation Models for Macrocyclic
 Peptide Affinity Prediction via Robust Proxy Rehearsal”** (ICLR 2027).
-Paper: [OpenReview](https://openreview.net/forum?id=21u4Zq8BPu).
 
 ## Overview
 
