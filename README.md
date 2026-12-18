@@ -44,10 +44,6 @@ own loss* on that record, aggregates it per protein family, and adaptively up-we
 families that are degrading. Reference losses are cached once, so training needs neither
 the pretraining corpus nor a second frozen model in memory.
 
-This repository contains everything behind the paper's main table: our method, all seven
-baselines, the complete data-construction pipeline, and the evaluation and
-checkpoint-selection protocol.
-
 ## Released artifacts
 
 | What | Where |
