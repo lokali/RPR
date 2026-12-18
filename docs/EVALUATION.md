@@ -131,6 +131,15 @@ generators per record from it. Two independent prediction runs then agree on all
 records exactly, to the last bit, which is what we verified before writing this down.
 Training leaves the variable unset and is unaffected.
 
+Measured for real, rather than simulated, on the full target test set: re-predicting the
+released `rpr.ckpt` over all 2,379 records with `RPR_FEATS_SEED=43` moved each prediction
+by **mean 0.0095, max 0.122** against the released JSON (no record landed on the same
+value), and moved the RPR row of Table 3 in **one** of its thirteen columns — target
+Fam. ρ read 0.252 where the paper reports 0.255. The other twelve, source and external
+included, came out digit for digit identical, so `make_main_table.py --check` reports a
+single `MISMATCH` line on that one cell. That is the expected outcome of re-predicting,
+not a sign that something is broken.
+
 **The prediction JSONs in the data release predate this.** They came from the unseeded
 path, so predictions regenerated with the flag will not match them digit for digit; they
 will match each other, which is what reproduction needs going forward. Unset
