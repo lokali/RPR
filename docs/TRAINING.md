@@ -104,8 +104,7 @@ training set and is applied identically to every arm.
 paper states. `scripts/train/train_seeded.py` fixes the seed before Lightning, the
 dataloaders and the featuriser touch any random state; in particular it seeds the
 implicit `np.random.default_rng()` call inside training featurisation, which is
-otherwise unseeded. Additional seeds (2029, 2718, …) appear in the appendix's
-multi-seed analysis.
+otherwise unseeded.
 
 ## Where RPR lives in the code
 
