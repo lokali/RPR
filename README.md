@@ -72,9 +72,9 @@ released model, untouched. `Fam. ρ` is the median within-family Spearman correl
 statistic checkpoints are selected on (protocol IV, applied unchanged to every test set).
 Arrows give the direction of improvement.
 
-### 4.1 Single seed (2027)
+### 4.1 Single seed
 
-Table 3 of the paper, in full.
+Table 3 of the paper, in full. Trained with seed 2027.
 
 <table>
 <thead>
@@ -114,10 +114,10 @@ regenerates it from the released per-record predictions — see *Check the publi
 
 
 
-### 4.2 Three seeds (2027 / 2029 / 2718)
+### 4.2 Three seeds
 
-Mean ± standard deviation over three training seeds, each selected and scored by the same
-protocol. Boltz-2 is the untrained reference, so it has no spread.
+Mean ± standard deviation over three training seeds (2027, 2029 and 2718), each selected
+and scored by the same protocol. Boltz-2 is the untrained reference, so it has no spread.
 
 <table>
 <thead>
