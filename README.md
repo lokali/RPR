@@ -333,7 +333,7 @@ patches/             our diff against the upstream fork, for review
 </details>
 
 <details>
-<summary><b>A2. Assembling the data root (<code>$RPR_DATA</code>)</b></summary>
+<summary><b>A2. Assembling the data root</b></summary>
 
 The data bundle is 12 GB. Four of its directories ship as archives, because 140,000 small
 files download far more slowly than a few large ones — unpack them in place:
